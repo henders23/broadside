@@ -1,7 +1,7 @@
 // The prologue: a short film before Fleet Admiral Harlan's Act I briefing, the first time a campaign opens, and the
 // arrival that joins the two (further down).
-// Stills with slow camera moves (rendered from the ship models: docs/ART-BRIEF.md), one drawn shot (the
-// Kestrel beacons going dark) and one rendered clip of the flagship,
+// Generated stills with slow camera moves, one drawn shot (the Kestrel beacons going dark) and one generated clip
+// of the flagship leaving dock (docs/ART-BRIEF.md),
 // cut to a narration over a score (voice/prologue.mp3, mixed by tools/prologue.sh). Every time below is in seconds
 // from the start of that file, which is also the film's clock; without sound the film runs on the wall clock and
 // the narration is read from the subtitles. Escape or Skip ends it. Intel replays it.
@@ -14,7 +14,8 @@ const PROLOGUE={len:56.6,audio:'voice/prologue.mp3',fade:[54,56.3],title:[50.2,5
   {id:'reserve',at:26.3,img:'img/prologue/reserve.webp',from:[1.14,-3,1],to:[1.06,2,-.5]},
   {id:'corsairs',at:33,img:'img/prologue/corsairs.webp',from:[1.03,0,0],to:[1.13,1.5,-1]},
   {id:'lane',at:37.1,plot:true},
-  {id:'departure',at:44.9,img:'img/prologue/resolute.webp',video:['video/prologue-departure.webm','video/prologue-departure.mp4'],rate:.77,from:[1.02,0,0],to:[1.02,0,0]}
+  {id:'resolute',at:44.9,img:'img/prologue/resolute.webp',from:[1.14,1.5,0],to:[1.08,0,0]},
+  {id:'departure',at:47.3,video:['video/prologue-departure.webm','video/prologue-departure.mp4'],rate:.8,from:[1.02,0,0],to:[1.02,0,0]}
  ],
  cues:[
   [3,5.3,'They call it the Shattered Reach.'],

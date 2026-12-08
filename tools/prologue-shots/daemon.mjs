@@ -1,4 +1,4 @@
-// Renders the prologue's ship shots from the original high-detail models (not in the repository: the .glb files
+// Renders alternate prologue shots (not the ones the film uses: see docs/ART-BRIEF.md) from the original high-detail models (not in the repository: the .glb files
 // are in Google Drive). Put the models in $S/models and this folder's files in $S/render, run `S=<dir> node daemon.mjs`,
 // then GET http://127.0.0.1:8765/render?s=<scene>&w=1920&h=1080 (add &frames=216 for a clip's frames). Each scene
 // is a JSON file: ships (model, pos, rot, engines), camera, planet, nebulae, lights, glows and tracers. Positions

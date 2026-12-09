@@ -109,6 +109,16 @@ function fixture(missionId,encounter,escortCount=0){
  f.boss.hull=20;f.fleet.tick(.1);assert.equal(f.boss.groups.find(g=>g.id==='judgement').locked,false);
 }
 {
+ // While the lattice is up, Tab and escorts engaging freely go for the node ships, not the shielded boss.
+ const f=fixture(9,undefined,1);f.boss.hull=59;f.fleet.tick(.1);
+ assert.ok(f.events.some(e=>e.includes('Tab to the node ships')),'the lattice message says how to reach the nodes');
+ f.fleet.cycle();assert.ok(f.selected().latticeNode,'Tab picks a node first');
+ f.fleet.setOrder('free');f.fleet.tick(1.1);
+ assert.ok(f.allies[0].target.latticeNode,'free escort breaks the lattice');assert.equal(f.allies[0].orderIntent,'Breaking the lattice');
+ for(const n of f.ships.filter(s=>s.latticeNode)){n.alive=false;f.fleet.onDestroyed(n);}
+ f.fleet.tick(1.1);assert.equal(f.allies[0].target,f.boss,'lattice down: back to the boss');
+}
+{
  // The Bloom-Mother: a big hit can cross two phases at once.
  const f=fixture(10);f.boss.hull=30;f.fleet.tick(.1);
  assert.equal(f.fleet.boss.phase,2);assert.equal(f.boss.regenK,1.8);assert.equal(f.ships.filter(s=>s.name==='Wraith brood').length,2);

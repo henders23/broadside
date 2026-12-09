@@ -2652,7 +2652,8 @@ function aiUpdate(s, dt) {
   const pref = s.C.pref;
   let desired;
   ai.sideT -= dt;
-  if (lance && lance.charge >= 1 && subEff(s, lance) > 0.15 && dist < lance.range * 0.95 && dist > 500 && (Math.abs(b) < 75 || ai.mode === 'lance')) { desired = 0; ai.mode = 'lance'; }
+  if (ai.aim && lance && lance.type === 'lance' && lance.beamT > 0) { desired = 0; ai.mode = 'lance'; }   // the balance pilot holds the bow on through the beam
+  else if (lance && lance.charge >= 1 && subEff(s, lance) > 0.15 && dist < lance.range * (ai.aim ? 1.2 : 0.95) && dist > 500 && (Math.abs(b) < 75 || ai.mode === 'lance')) { desired = 0; ai.mode = 'lance'; }
   else if (dist > 4300) { desired = 0; ai.mode = 'close'; }
   else if (s.C.rammer && dist < 1000 && Math.abs(b) < 70 && s.hull > s.C.hull * 0.25) { desired = 0; ai.mode = 'ram'; }
   else {
@@ -2681,7 +2682,19 @@ function aiUpdate(s, dt) {
   if (dist < 750 && Math.abs(b) < 50 && ai.mode !== 'ram' && ai.mode !== 'flee') err = (b >= 0 ? -1 : 1) * 70;
   if (s.pos.length() > ARENA - 900) { bearingTo(s, _v5.set(0, 0, 0), _bt); err = _bt.b; }
   // look ahead: the bearing keeps swinging while the hull is still turning
-  const rT = clamp((err + r2d(s.yawRate) * 4) / 22, -1, 1);
+  let rT = clamp((err + r2d(s.yawRate) * 4) / 22, -1, 1);
+  // The balance pilot (__sim.fight sets ai.aim) leads a lance shot as a player does: it matches the target's drift
+  // across the bow as well as closing the gap, where the plain rudder above always trails a crossing target by ~10°.
+  if (ai.aim) {
+    const yawD = r2d(s.yaw), fresh = ai.aimT === t && ai.lastB != null;
+    const los = fresh ? wrapDeg(b - ai.lastB - (yawD - ai.lastYaw)) / dt : 0;   // the target's drift, own turning taken out
+    ai.los = fresh ? ai.los + (los - ai.los) * Math.min(1, dt * 3) : 0;
+    ai.aimT = t; ai.lastB = b; ai.lastYaw = yawD;
+    if (ai.mode === 'lance' && Math.abs(err) < 45) {
+      const e = fx(s), spF = 0.3 + 0.7 * clamp(Math.abs(s.speed) / (0.55 * s.C.vmax), 0, 1), wMax = s.C.turn * e.turn * spF * (s.burn ? AB.turn : 1);
+      rT = clamp(deg(0.7 * err + ai.los) / wMax, -1, 1);
+    }
+  }
   s.rudder += clamp(rT - s.rudder, -1.1 * dt, 1.1 * dt);
   s.step = ai.mode === 'close' || ai.mode === 'ram' || ai.mode === 'flee' ? 4 : ai.mode === 'lance' ? 3 : dist > pref + 700 ? 4 : 3;
   s.climb = clamp((t.pos.y - s.pos.y) / 500, -1, 1) * 0.7;
@@ -3483,15 +3496,15 @@ function frame(now) {
 if (location.search.includes('sim')) window.__sim = {
   get state() { return state; }, get game() { return game; }, get bridge() { return bridge; }, get fleet() {return fleet;}, get cam() { return cam; }, get player() { return player; }, get enemy() { return enemy; }, ships, torps, mines, choice, DIFF, Music, CLASSES, Voice,
   get opening() { return game && game.opening; }, get twist() { return game && game.twist; }, acceptSurrender, asteroids,
-  start: startGame, setPips, fireGroup, inArc, Sfx, damage, armed, get tutorial() { return tutorial; }, get killCam() { return kc; }, get intro() { return intro; }, endIntro, timeFx, gfx, gcam, whatSankYou,
+  start: startGame, setPips, fireGroup, inArc, bearing: (s, t) => bearingTo(s, t.pos, {}), Sfx, damage, armed, get tutorial() { return tutorial; }, get killCam() { return kc; }, get intro() { return intro; }, endIntro, timeFx, gfx, gcam, whatSankYou,
   step(n, dt = 1 / 30) { for (let i = 0; i < n && state === 'playing'; i++) { updateGame(dt); fire.update(dt); smoke.update(dt); } },
   // Balance testing (tools/balance.mjs): stage an encounter from the current save, let the AI fly the player's ship
   // (Captain grade, picking targets and using officer commands), and run it to the end or to maxTime seconds without rendering.
   fight(spec, maxTime = 420) {
     campaignMission = spec; startGame();
     game.tally = {};
-    player.ai = { diff: DIFF.captain, side: 1, shT: 2, pwT: 0, mode: 'close', sideT: 0 }; player.target = enemy;
-    const lead = enemy, dt = 1 / 30; let pick = 0, cmd = 0, lanceReady = 0, lanceAligned = 0;
+    player.ai = { diff: DIFF.captain, side: 1, shT: 2, pwT: 0, mode: 'close', sideT: 0, aim: true }; player.target = enemy;
+    const lead = enemy, dt = 1 / 30; let pick = 0, cmd = 0, lanceReady = 0, lanceAligned = 0, lanceShots = 0, beamT = 0, beamOn = 0;
     while (state === 'playing' && game.time < maxTime) {
       // Pick targets as a sensible captain would: lattice nodes first, then the nearest hostile, the lead counting as further off.
       if ((pick -= dt) <= 0) { pick = 2; const foes = ships.filter(s => s.team === 'e' && s.alive), nodes = foes.filter(s => s.latticeNode);
@@ -3505,7 +3518,12 @@ if (location.search.includes('sim')) window.__sim = {
         lanceReady += dt;
         if (player.target?.alive && inArc(player,lance,player.target.pos)) lanceAligned += dt;
       }
+      if (this.trace) this.trace(player);   // optional per-step probe for diagnosing the pilot
+      const firing = lance && lance.beamT > 0, before = player.stats.lanceDmg;
       updateGame(dt); fire.update(dt); smoke.update(dt);
+      // Shots fired, and how much of each beam's burn actually stayed on a ship.
+      if (lance && !firing && lance.beamT > 0) lanceShots++;
+      if (lance && (firing || lance.beamT > 0)) { beamT += dt; if (player.stats.lanceDmg > before) beamOn += dt; }
     }
     const out = { outcome: game.outcome || 'timeout', code: game.campaignOutcome || null, time: Math.round(game.time), hull: player.alive ? Math.max(0, player.hull / player.C.hull) : 0,
       foes: ships.filter(s => s.team === 'e' && s.alive).length, foeHull: lead.alive ? Math.max(0, lead.hull / lead.maxHull) : 0, tally: game.tally, mission: spec.id, shipClass: player.key, fleetSize: 1+(fleet?.allies.length||0),
@@ -3513,7 +3531,11 @@ if (location.search.includes('sim')) window.__sim = {
       shots: player.stats.shots, hits: player.stats.hits, lanceDamage: Math.round(player.stats.lanceDmg),
       escortDamage: fleet?.escortReport().reduce((n,a)=>n+a.damage,0)||0,
       lanceReadySeconds: Math.round(lanceReady), lanceAlignedSeconds: Math.round(lanceAligned),
-      lanceAlignment: lanceReady ? lanceAligned/lanceReady : null };
+      lanceAlignment: lanceReady ? lanceAligned/lanceReady : null,
+      lanceShots, beamOnTarget: beamT ? beamOn / beamT : null,
+      // What the campaign would carry into the next fight (see the save written in showOver): a convoy run's next leg.
+      carry: player.alive ? { hull: clamp(player.hull / player.C.hull, 0.1, 1), sub: { ...player.sub }, torps: player.groups.find(g => g.type === 'torpedo')?.ammo ?? null } : null,
+      convoyHull: fleet?.convoy ? (fleet.convoy.alive ? clamp(fleet.convoy.hull / (fleet.convoy.C.hull * 0.65), 0, 1) : 0) : null };
     if (state === 'playing') { game.ending = true; state = 'over'; }
     return out;
   }

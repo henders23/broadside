@@ -127,7 +127,7 @@ function create({encounter,missionId,makeShip,placeShip,ships,player,primaryEnem
  // Boss phases: each begins when the boss's hull falls past its threshold.
  function enterPhase(i){
   const p=boss.phases[i],b=boss.ship;bossPhase=i;
-  showMsg(boss.title+' · '+p.name,3.5);
+  showMsg(boss.title+' · '+p.name+(p.lattice?' · Tab to the node ships':''),3.5);
   if(p.line)hail?.({name:b.name,faction:spec.hail&&spec.hail.faction||'',line:p.line});
   (p.spawn||[]).forEach((e,k)=>{const side=k%2?1:-1;addHostile(e,side,new V3(b.pos.x+side*800,b.pos.y+60,b.pos.z+300));hostileCount++;});
   if(p.shields)b.sh=b.cap.slice();
@@ -147,10 +147,14 @@ function create({encounter,missionId,makeShip,placeShip,ships,player,primaryEnem
   showMsg(held?convoyName()+' ordered to hold position':convoyName()+' resuming extraction route',2.3);
   return true;
  }
+ // While a lattice is up its node ships come first, so Tab goes straight to what can be hurt.
+ const latticeUp=()=>!!(boss&&boss.ship.alive&&boss.ship.dmgTaken<1);
+ const nodesFirst=list=>latticeUp()?[...list.filter(s=>s.latticeNode),...list.filter(s=>!s.latticeNode)]:list;
  function cycle(){
-  const choices=engaged();
+  const choices=nodesFirst(engaged());
   if(!choices.length||game.ending)return;
-  const index=choices.indexOf(getSelected()),next=choices[(index+1)%choices.length];
+  const index=choices.indexOf(getSelected()),cur=getSelected();
+  const next=latticeUp()&&choices[0].latticeNode&&!(cur&&cur.latticeNode)?choices[0]:choices[(index+1)%choices.length];
   setSelected(next);player.target=next;
   showMsg('Target selected: '+next.name,1.8);
  }
@@ -171,7 +175,11 @@ function create({encounter,missionId,makeShip,placeShip,ships,player,primaryEnem
      const onUs=foes.filter(f=>f.target===player);
      t=near(player.pos,onUs.length?onUs:foes);
      reason=onUs.length?'Intercepting flagship attacker':'Covering flagship';
-   }else if(order==='free'){reason='Engaging nearest threat';}
+   }else if(order==='free'){
+     const nodes=latticeUp()?foes.filter(f=>f.latticeNode):[];
+     if(nodes.length){t=near(a.pos,nodes);reason='Breaking the lattice';}
+     else reason='Engaging nearest threat';
+   }
    t=t||near(a.pos,foes);
    a.target=t;
    a.orderIntent=reason;

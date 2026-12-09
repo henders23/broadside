@@ -1,0 +1,439 @@
+{
+ "when": "2026-12-09T23:30:04.982Z",
+ "runs": 2,
+ "table": [],
+ "convoyRuns": [
+  {
+   "id": "a2-lifeline",
+   "name": "The Ring Lifeline",
+   "who": "bastion",
+   "legCount": 3,
+   "done": false,
+   "legs": [
+    {
+     "system": "elysia",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 79,
+     "hull": 100,
+     "convoy": 79
+    },
+    {
+     "system": "citrine",
+     "outcome": "lose",
+     "code": "convoy_lost",
+     "time": 58,
+     "hull": 99,
+     "convoy": 0
+    }
+   ]
+  },
+  {
+   "id": "a2-lifeline",
+   "name": "The Ring Lifeline",
+   "who": "bastion",
+   "legCount": 3,
+   "done": false,
+   "legs": [
+    {
+     "system": "elysia",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 77,
+     "hull": 100,
+     "convoy": 65
+    },
+    {
+     "system": "citrine",
+     "outcome": "lose",
+     "code": "convoy_lost",
+     "time": 57,
+     "hull": 100,
+     "convoy": 0
+    }
+   ]
+  },
+  {
+   "id": "a2-lifeline",
+   "name": "The Ring Lifeline",
+   "who": "halberd",
+   "legCount": 3,
+   "done": true,
+   "legs": [
+    {
+     "system": "elysia",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 46,
+     "hull": 100,
+     "convoy": 100
+    },
+    {
+     "system": "citrine",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 52,
+     "hull": 100,
+     "convoy": 100
+    },
+    {
+     "system": "midway",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 43,
+     "hull": 100,
+     "convoy": 100
+    }
+   ]
+  },
+  {
+   "id": "a2-lifeline",
+   "name": "The Ring Lifeline",
+   "who": "halberd",
+   "legCount": 3,
+   "done": true,
+   "legs": [
+    {
+     "system": "elysia",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 46,
+     "hull": 100,
+     "convoy": 100
+    },
+    {
+     "system": "citrine",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 85,
+     "hull": 76,
+     "convoy": 89
+    },
+    {
+     "system": "midway",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 42,
+     "hull": 76,
+     "convoy": 89
+    }
+   ]
+  },
+  {
+   "id": "a2-lifeline",
+   "name": "The Ring Lifeline",
+   "who": "sabre",
+   "legCount": 3,
+   "done": true,
+   "legs": [
+    {
+     "system": "elysia",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 63,
+     "hull": 100,
+     "convoy": 100
+    },
+    {
+     "system": "citrine",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 71,
+     "hull": 86,
+     "convoy": 89
+    },
+    {
+     "system": "midway",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 64,
+     "hull": 86,
+     "convoy": 89
+    }
+   ]
+  },
+  {
+   "id": "a2-lifeline",
+   "name": "The Ring Lifeline",
+   "who": "sabre",
+   "legCount": 3,
+   "done": true,
+   "legs": [
+    {
+     "system": "elysia",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 61,
+     "hull": 100,
+     "convoy": 100
+    },
+    {
+     "system": "citrine",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 93,
+     "hull": 40,
+     "convoy": 54
+    },
+    {
+     "system": "midway",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 60,
+     "hull": 40,
+     "convoy": 54
+    }
+   ]
+  },
+  {
+   "id": "a2-lifeline",
+   "name": "The Ring Lifeline",
+   "who": "warden",
+   "legCount": 3,
+   "done": false,
+   "legs": [
+    {
+     "system": "elysia",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 121,
+     "hull": 100,
+     "convoy": 15
+    },
+    {
+     "system": "citrine",
+     "outcome": "lose",
+     "code": "convoy_lost",
+     "time": 48,
+     "hull": 100,
+     "convoy": 0
+    }
+   ]
+  },
+  {
+   "id": "a2-lifeline",
+   "name": "The Ring Lifeline",
+   "who": "warden",
+   "legCount": 3,
+   "done": false,
+   "legs": [
+    {
+     "system": "elysia",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 82,
+     "hull": 100,
+     "convoy": 19
+    },
+    {
+     "system": "citrine",
+     "outcome": "lose",
+     "code": "convoy_lost",
+     "time": 46,
+     "hull": 100,
+     "convoy": 0
+    }
+   ]
+  },
+  {
+   "id": "a3-lastships",
+   "name": "Last Ships from Widow",
+   "who": "bastion",
+   "legCount": 2,
+   "done": true,
+   "legs": [
+    {
+     "system": "widow",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 82,
+     "hull": 98,
+     "convoy": 100
+    },
+    {
+     "system": "nex",
+     "outcome": "win",
+     "code": "escort_extracted",
+     "time": 129,
+     "hull": 38,
+     "convoy": 27
+    }
+   ]
+  },
+  {
+   "id": "a3-lastships",
+   "name": "Last Ships from Widow",
+   "who": "bastion",
+   "legCount": 2,
+   "done": true,
+   "legs": [
+    {
+     "system": "widow",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 90,
+     "hull": 84,
+     "convoy": 99
+    },
+    {
+     "system": "nex",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 87,
+     "hull": 83,
+     "convoy": 99
+    }
+   ]
+  },
+  {
+   "id": "a3-lastships",
+   "name": "Last Ships from Widow",
+   "who": "halberd",
+   "legCount": 2,
+   "done": true,
+   "legs": [
+    {
+     "system": "widow",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 115,
+     "hull": 100,
+     "convoy": 100
+    },
+    {
+     "system": "nex",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 66,
+     "hull": 100,
+     "convoy": 100
+    }
+   ]
+  },
+  {
+   "id": "a3-lastships",
+   "name": "Last Ships from Widow",
+   "who": "halberd",
+   "legCount": 2,
+   "done": true,
+   "legs": [
+    {
+     "system": "widow",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 125,
+     "hull": 100,
+     "convoy": 100
+    },
+    {
+     "system": "nex",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 71,
+     "hull": 100,
+     "convoy": 100
+    }
+   ]
+  },
+  {
+   "id": "a3-lastships",
+   "name": "Last Ships from Widow",
+   "who": "sabre",
+   "legCount": 2,
+   "done": true,
+   "legs": [
+    {
+     "system": "widow",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 111,
+     "hull": 68,
+     "convoy": 100
+    },
+    {
+     "system": "nex",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 127,
+     "hull": 58,
+     "convoy": 100
+    }
+   ]
+  },
+  {
+   "id": "a3-lastships",
+   "name": "Last Ships from Widow",
+   "who": "sabre",
+   "legCount": 2,
+   "done": true,
+   "legs": [
+    {
+     "system": "widow",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 81,
+     "hull": 94,
+     "convoy": 100
+    },
+    {
+     "system": "nex",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 126,
+     "hull": 66,
+     "convoy": 100
+    }
+   ]
+  },
+  {
+   "id": "a3-lastships",
+   "name": "Last Ships from Widow",
+   "who": "warden",
+   "legCount": 2,
+   "done": false,
+   "legs": [
+    {
+     "system": "widow",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 101,
+     "hull": 86,
+     "convoy": 87
+    },
+    {
+     "system": "nex",
+     "outcome": "lose",
+     "code": "flagship_lost",
+     "time": 91,
+     "hull": 0,
+     "convoy": 27
+    }
+   ]
+  },
+  {
+   "id": "a3-lastships",
+   "name": "Last Ships from Widow",
+   "who": "warden",
+   "legCount": 2,
+   "done": true,
+   "legs": [
+    {
+     "system": "widow",
+     "outcome": "win",
+     "code": "escort_saved",
+     "time": 130,
+     "hull": 84,
+     "convoy": 80
+    },
+    {
+     "system": "nex",
+     "outcome": "win",
+     "code": "escort_extracted",
+     "time": 129,
+     "hull": 4,
+     "convoy": 24
+    }
+   ]
+  }
+ ]
+}

@@ -1,5 +1,7 @@
 # Balance
 
+**9 December 2026:** the test pilot now leads its lance aim and holds the beam on, and the Halberd's results change completely (Op 7 from 0% to 100%, the Arbiter from 20% to 100%): the lance was never too weak, the old pilot could not aim it. The tool also flies generated contracts (`--contracts`) and whole convoy runs with damage carried (`--convoy`). See [the 9 December notes](BALANCE_2026-12-09.md). Rows below this paragraph predate the change.
+
 **25 October 2026 focused update:** The three-stage Captain comparison found that AI escorts at full power made almost every tested two-ship fleet battle an automatic win. NPC escorts now deal **55%** of their class's weapon damage (the human flagship remains at full damage). See [the focused three-stage analysis](BALANCE_FOCUSED_2026-10-25.md) for all 96 comparable runs per setting, revised win rates, Halberd targeting diagnosis and limitations. The older results below describe **historical** settings and must not be mistaken for post-adjustment rates.
 
 `tools/balance.mjs` flies every story operation and act finale in headless Chromium with the AI at the flagship's helm, many times over, faster than real time, and records the results in [balance-results.json](balance-results.json). The numbers below are from the last tuning pass (October 2026, 4 runs of each fight).
@@ -10,6 +12,8 @@ node tools/balance.mjs --runs 4             # everything: about 25 minutes
 node tools/balance.mjs --runs 4 --only 9    # one operation, all difficulties and the fleet
 node tools/balance.mjs --quick --taken      # Captain only, with where the damage came from
 node tools/balance.mjs --side a2-lifeline   # station missions by id; each leg of a convoy run on its own
+node tools/balance.mjs --convoy a2-lifeline # whole convoy runs, hull and damage carried from leg to leg
+node tools/balance.mjs --contracts 3        # generated contracts: up to 3 of each type per act, every hull
 ```
 
 ## The test pilot
@@ -20,7 +24,9 @@ The flagship is flown by the same AI as enemy captains, at Captain grade, with t
 - it uses officer commands (keys 5–9) when they are ready, once the hull is under 85% or a shield facing is under half;
 - the save it flies from has no upgrades, trophies or hired officers, and a fresh crew.
 
-It does not dodge warnings, juggle power by hand, ram, or retreat to repair, so a human captain with an upgraded ship should do better. The halberd suffers most: the AI rarely lines up its spinal lance, so treat its numbers as a floor.
+- it leads a lance shot: it matches a crossing target's drift as well as closing the gap, and holds the bow on through the whole beam (from 9 December 2026; before that it trailed crossing targets by about 10° and the Halberd's numbers were a floor).
+
+It does not dodge warnings, juggle power by hand, ram, or retreat to repair, so a human captain with an upgraded ship should do better at most things. Its lance aim is probably better than a person's: compare its beam-on-target figure (80–97%) with human play.
 
 ## Targets
 

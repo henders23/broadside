@@ -1,6 +1,6 @@
 # Art, voice and models still to make
 
-The named portrait roster is complete. Still needed: nineteen of the bridge officers' battle-opening lines (see *Officers' voices* below), and one 3D ship model (the Bloom-Mother). The prompts below are kept for reference.
+The named portrait roster is complete, and all 21 bridge officers' battle-opening lines are recorded. Still needed: one 3D ship model (the Bloom-Mother). The prompts below are kept for reference.
 
 **25 October 2026 status:** all eight named characters now display distinct **photorealistic generated portraits**, cropped from `img/commanders/photoreal-atlas.webp` (4 × 2; 96 × 120 pixels per tile), through `crew/personnel.js` and `crew/personnel.css`. Earlier 768 × 960-viewBox SVG concept portraits remain as fallbacks in `img/commanders/<id>.svg`. High-resolution per-character WebP masters were generated but are not in GitHub; the current atlas is optimised for the small in-game UI. Harlan's 13 transmissions are now recorded (see below).
 
@@ -65,10 +65,10 @@ The ending's later paragraphs change with the player's decisions and the state o
 
 Each campaign battle opens with a line from a bridge officer (`OPENERS`, `FRIEND_LINES` in `index.html`, and `briefLines` in `crew/personnel.js` for story operations). A line plays its clip from `voice/officers/<officer>-<key>.mp3` when the file exists, and the shot holds until it has been said. Without the file, the line is a subtitle only. Only the five regulars are voiced. A recruit or a replacement in the post speaks in subtitles.
 
-**Status.** Two of the 21 are recorded: Renn's Operation 1 and Operation 4 briefings (`renn-op1.mp3`, `renn-op4.mp3`). The rest were cast and queued, but ElevenLabs disabled free-tier generation on the account partway through ("unusual activity", most likely the session's proxy). They need a paid plan, or recording elsewhere.
+**Status.** All 21 are recorded. Renn's Operation 1 and Operation 4 briefings came first; the other 19 were generated on 9 December 2026 with the casting and treatment below, one take each, loudness-matched to Renn's first take (−17.4 LUFS). **Varro was recast:** the library voice *Evelyn, resourceful and ironic* (`XEoBW4iDmiawQP72xnAF`) is no longer available, so her lines use *Evelyn*, an RP-accented, refined British voice (`KKqCgJEpQqvlGXepFfmn`). Listen to Varro's nine first; re-record any that don't fit.
 
 **Casting** (ElevenLabs library voices, model eleven_v4, a one-word direction tag before each line):
-- Varro, first officer: *Evelyn, resourceful and ironic* (`XEoBW4iDmiawQP72xnAF`). Composed, dry, British.
+- Varro, first officer: *Evelyn* (`KKqCgJEpQqvlGXepFfmn`, RP accent; first cast as *Evelyn, resourceful and ironic*, `XEoBW4iDmiawQP72xnAF`, since withdrawn). Composed, dry, British.
 - Okoye, tactical: *Nadine* (`U7oTY6CYdy8HFU0yn9om`). Smooth and precise.
 - Vale, chief engineer: *Rob, tough, calloused, British* (`2ajXGJNYBR0iNHpS4VZb`).
 - Sato, helm: *Ruby B* (`jUPSOpRcPt8GMPsWx5fy`). Young, confident, a little cocky.
@@ -78,27 +78,27 @@ Each campaign battle opens with a line from a bridge officer (`OPENERS`, `FRIEND
 
 | File | Officer | Line |
 | --- | --- | --- |
-| `renn-destroy` | Renn | Contacts on the plot, captain. Closing on our bow. |
-| `renn-intercept` | Renn | They dropped out of the lane right on top of us. Battle stations. |
-| `renn-rival` | Renn | I know that transponder, captain. They have come back for us. |
-| `renn-pursuit` | Renn | Their jump drive is already warming. We do not have long. |
+| `renn-destroy` ✓ | Renn | Contacts on the plot, captain. Closing on our bow. |
+| `renn-intercept` ✓ | Renn | They dropped out of the lane right on top of us. Battle stations. |
+| `renn-rival` ✓ | Renn | I know that transponder, captain. They have come back for us. |
+| `renn-pursuit` ✓ | Renn | Their jump drive is already warming. We do not have long. |
 | `renn-op1` ✓ | Renn | Civilian beacons are cutting out. One raider is trying to drive the convoy into the rocks. |
 | `renn-op4` ✓ | Renn | That frequency is correcting for us before we change course. Something is predicting our intentions. |
-| `renn-op9` | Renn | Its shields lean on those node ships. Kill the nodes and the numbers stop working for it. |
-| `varro-escort` | Varro | The convoy is spooling for the beacon. Keep them off her and she makes it. |
-| `varro-defend` | Varro | The station is calling for help, captain. Here they come. |
-| `varro-survive` | Varro | We hold here, captain. Whatever comes, we hold. |
-| `varro-friend-convoy` | Varro | Slow, unarmed and full of people. Nothing gets near her. |
-| `varro-friend-station` | Varro | It has guns of its own, captain, and not nearly enough of them. |
-| `varro-friend-escort` | Varro | On our flank, captain. Ready when you are. |
-| `varro-friend-friend` | Varro | Flying Navy colours today. Strange times. |
-| `varro-op3` | Varro | Thorne values his ship more than his cause. If we can break his nerve, we can take prisoners. |
-| `varro-op7` | Varro | Eleven thousand people on one ship. Whatever happens to us, the Lantern reaches that beacon. |
-| `okoye-op2` | Okoye | The mine pattern matches a navy doctrine manual, but these signal codes were deleted years ago. |
-| `okoye-op6` | Okoye | Two ships, one set of decisions. Break the link between them and they are just two thin hulls. |
-| `vale-op8` | Vale | The Pyre is twice our tonnage and she knows every trick we do. Keep the damage-control teams close, captain. |
-| `sato-op5` | Sato | Its hull is alive. We are here to record what we can, not prove we can kill it. |
-| `sato-op10` | Sato | The longer this takes, the more of it grows back. We go in, we keep firing, and we do not stop. |
+| `renn-op9` ✓ | Renn | Its shields lean on those node ships. Kill the nodes and the numbers stop working for it. |
+| `varro-escort` ✓ | Varro | The convoy is spooling for the beacon. Keep them off her and she makes it. |
+| `varro-defend` ✓ | Varro | The station is calling for help, captain. Here they come. |
+| `varro-survive` ✓ | Varro | We hold here, captain. Whatever comes, we hold. |
+| `varro-friend-convoy` ✓ | Varro | Slow, unarmed and full of people. Nothing gets near her. |
+| `varro-friend-station` ✓ | Varro | It has guns of its own, captain, and not nearly enough of them. |
+| `varro-friend-escort` ✓ | Varro | On our flank, captain. Ready when you are. |
+| `varro-friend-friend` ✓ | Varro | Flying Navy colours today. Strange times. |
+| `varro-op3` ✓ | Varro | Thorne values his ship more than his cause. If we can break his nerve, we can take prisoners. |
+| `varro-op7` ✓ | Varro | Eleven thousand people on one ship. Whatever happens to us, the Lantern reaches that beacon. |
+| `okoye-op2` ✓ | Okoye | The mine pattern matches a navy doctrine manual, but these signal codes were deleted years ago. |
+| `okoye-op6` ✓ | Okoye | Two ships, one set of decisions. Break the link between them and they are just two thin hulls. |
+| `vale-op8` ✓ | Vale | The Pyre is twice our tonnage and she knows every trick we do. Keep the damage-control teams close, captain. |
+| `sato-op5` ✓ | Sato | Its hull is alive. We are here to record what we can, not prove we can kill it. |
+| `sato-op10` ✓ | Sato | The longer this takes, the more of it grows back. We go in, we keep firing, and we do not stop. |
 
 ## Ship and station models
 

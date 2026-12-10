@@ -129,7 +129,7 @@ await suite('war', { random: 0.99 }, async ({ page, ctx, base, out, KEY, check, 
   await jump('grimhold');
   await page.locator('#arropslist .opcard.boss button', { hasText: 'Open briefing' }).click();
   const brief = await page.textContent('#modalbody');
-  check(brief.includes('WHAT HAS CHANGED') && brief.includes('Thorne’s charts') && brief.includes('only one clan answers') && brief.includes('TACTICAL READINESS') && brief.includes('Suggested deployment: 3 ships'), 'the briefing lists consequences and fleet guidance');
+  check(brief.includes('WHAT HAS CHANGED') && brief.includes('Thorne’s charts') && brief.includes('only one clan answers') && brief.includes('Suggested: 3 ships'), 'the briefing lists consequences and fleet guidance');
   check(await page.locator('#modalbody .tx').count() === 1 && await page.locator('#modalbody .commander-brief .crew-portrait').evaluate(e => e.getBoundingClientRect().width >= 120), 'briefing has the large officer and commander portraits');
   await shot('w04-briefing');
   await page.locator('#modalactions .primary').click();

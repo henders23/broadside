@@ -50,6 +50,8 @@ export async function suite(name, opts, body) {
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   // The prologue film plays before the Act I briefing; only the suite that tests it (opts.prologue) sits through it.
   if (!opts.prologue) await ctx.addInitScript(() => { window.__noPrologue = true; });
+  // Likewise the jump film between systems (campaign/jump.js): only opts.jumpFilm keeps it.
+  if (!opts.jumpFilm) await ctx.addInitScript(() => { window.__noJumpFilm = true; });
   if (opts.random != null) await ctx.addInitScript(v => { window.__campaignRandom = () => v; }, opts.random);
   const page = await ctx.newPage(), errors = [];
   page.setDefaultNavigationTimeout(120000);   // software WebGL on a busy runner can take a while to fire `load`

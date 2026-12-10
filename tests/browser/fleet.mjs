@@ -91,7 +91,8 @@ await suite('fleet', { random: 0.99 }, async ({ page, ctx, base, out, KEY, check
   check(st.ships.length === 3, 'three ships for the battle');
   await jump('kestrel');
   await page.locator('#arropslist .opcard', { hasText: 'Distress at Kestrel' }).locator('button', { hasText: 'Open briefing' }).click();
-  check((await page.textContent('#modalbody')).includes('Fleet:') && (await page.textContent('#modalbody')).includes('MNS Harrier &lt;b&gt;'.replace('&lt;', '<').replace('&gt;', '>')), 'briefing lists the fleet');
+  check((await page.textContent('#modalbody')).includes('Your fleet') && (await page.textContent('#modalbody')).includes('MNS Harrier &lt;b&gt;'.replace('&lt;', '<').replace('&gt;', '>')), 'briefing lists the fleet');
+  check(await page.locator('#modalbody .crew-portrait').count() === 0 && await page.locator('#modalbody .facts > div').count() >= 3, 'an ordinary briefing is short: facts, no portraits');
   await page.locator('#modalactions .primary').click();
   await page.waitForURL(/index\.html\?encounter=1/);
   await page.goto(base + '/index.html?encounter=1&sim');

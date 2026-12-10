@@ -1,0 +1,67 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<!-- One flagship's jump, rendered frame by frame by render.mjs: the ship holds while the jump field opens ahead of
+     her bow (one beat a second for the 3, 2, 1 on screen), then leaps into it at JUMP and is gone in a flash.
+     Game units: the hull is the game's own model at its game length, bow along -Z, engines where the game puts them. -->
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+const JUMP = 3, END = 3.7;   // seconds: the leap, and the end of the clip (a full white flash)
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; document.body.appendChild(r.domElement);
+const ENV = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture;
+const NOISE = `float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}float n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}`;
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.12, 'rgba(255,255,255,.75)'); g.addColorStop(.35, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
+const sprite = (color, k) => new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(color).multiplyScalar(k), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+const clamp = v => Math.max(0, Math.min(1, v)), ease = v => v * v * (3 - 2 * v);
+
+window.build = async D => {
+  const W = D.w || 1280, H = D.h || 720, L = D.scale; r.setSize(W, H);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x010204); scene.environment = ENV; scene.environmentIntensity = .14;
+  const cam = new THREE.PerspectiveCamera(32, W / H, 1, 40000);
+  // stars and two banks of nebula, far off
+  { const N = 3000, g = new THREE.BufferGeometry(), p = new Float32Array(N * 3), c = new Float32Array(N * 3); let s = 7; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < N; i++) { const v = new THREE.Vector3(R() - .5, R() - .5, R() - .5).normalize().multiplyScalar(18000); p.set([v.x, v.y, v.z], i * 3); const b = .25 + R() * R() * 1.4; c.set([b, b * (.9 + R() * .1), b * (.85 + R() * .3)], i * 3); }
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, toneMapped: false }))); }
+  for (const nb of [{ c1: '#0a2238', c2: '#1d5f86', dir: [-.4, .25, -1], spread: 1.3, k: 1.2 }, { c1: '#1a0f22', c2: '#5a3070', dir: [.8, -.2, -.6], spread: .9, k: .8, seed: 4 }]) {
+    const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending, uniforms: { c1: { value: new THREE.Color(nb.c1) }, c2: { value: new THREE.Color(nb.c2) }, k: { value: nb.k }, dir: { value: new THREE.Vector3(...nb.dir).normalize() }, spread: { value: nb.spread }, off: { value: nb.seed || 0 } },
+      vertexShader: `varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: NOISE + `varying vec3 d;uniform vec3 c1,c2,dir;uniform float k,spread,off;void main(){vec3 q=d*2.+off;float f=fbm(q+fbm(q*1.7)*1.3);float g=fbm(q*2.3+7.);float w=smoothstep(spread,0.,distance(d,dir));float v=pow(f,2.2)*w;gl_FragColor=vec4((mix(c1,c2,g)*v*2.4+c2*pow(f*w,6.)*3.)*k,1.);}` });
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(20000, 48, 32), m)); }
+  // light: a cool key from ahead and above, a warm rim from behind, a dim fill from below
+  for (const [pos, col, i] of [[[-1, 1.4, -1.2], '#cfe2ff', 3.2], [[1.5, .6, 1.6], '#ffc890', 1.8], [[0, -2, .3], '#3b5f8a', .9]]) { const l = new THREE.DirectionalLight(col, i); l.position.set(...pos); scene.add(l); }
+  // the hull, prepared as the game prepares it (index.html prep()): centred, scaled to its length, turned bow to -Z
+  const gltf = await new Promise((ok, no) => { const ld = new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder); ld.load(D.url, ok, undefined, no); });
+  const root = gltf.scene, wrap = new THREE.Group(); wrap.add(root); const box = new THREE.Box3().setFromObject(wrap); root.position.sub(box.getCenter(new THREE.Vector3())); wrap.scale.setScalar(L); wrap.rotation.y = D.rotY;
+  const ship = new THREE.Group(); ship.add(wrap); scene.add(ship);
+  const engines = D.engines.map(p => { const g = sprite('#4cb8ff', 1), core = sprite('#ffffff', 1); g.position.fromArray(p); core.position.fromArray(p); ship.add(g, core); return [g, core]; });
+  // the jump field: a ring of light that opens ahead of the bow, with a bright eye at its centre
+  const ringMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, k: { value: 0 } },
+    vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: NOISE + `varying vec2 v;uniform float t,k;void main(){vec2 p=v*2.-1.;float r=length(p),a=atan(p.y,p.x);float band=smoothstep(.16,0.,abs(r-.8))*(.55+.45*fbm(vec3(a*3.,r*4.,t*2.)));float swirl=smoothstep(.85,.0,r)*pow(fbm(vec3(a*2.+t*3.+r*6.,r*3.,t)),2.)*.9;float eye=smoothstep(.35,0.,r);vec3 c=vec3(.35,.75,1.6)*band*1.6+vec3(.4,.7,1.3)*swirl+vec3(1.,1.,1.2)*eye*eye*.8;gl_FragColor=vec4(c*k,1.);}` });
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), ringMat); ring.position.set(0, 0, -L * 1.1); scene.add(ring);
+  const flare = sprite('#bfe4ff', 1); flare.position.copy(ring.position); scene.add(flare);
+  // the trail the hull leaves as she goes
+  const trail = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 16, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, .85, 2.2), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 })); trail.rotation.x = Math.PI / 2; scene.add(trail);
+  const white = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({ color: 0xeaf4ff, transparent: true, opacity: 0, depthTest: false, toneMapped: false })); white.position.z = -1.2; white.renderOrder = 99; cam.add(white); scene.add(cam);
+
+  window.renderAt = t => {
+    const go = Math.max(0, t - JUMP), open = ease(clamp((t - .4) / 2.4)), beat = Math.max(0, 1 - ((t % 1) / .35)) * (t < JUMP ? 1 : 0);
+    // the camera sits off the starboard quarter, drifting in; a kick when she goes
+    const d = t / END, shake = go > 0 && go < .5 ? Math.sin(go * 90) * (1 - go / .5) * L * .012 : 0;
+    cam.position.set(L * (.84 - .1 * d) + shake, L * (.28 - .03 * d), L * (1.22 - .16 * d)); cam.lookAt(0, -L * .03, -L * (.34 + .12 * d)); cam.fov = 32 + (go > 0 ? Math.min(1, go / .15) * 8 : 0); cam.updateProjectionMatrix();
+    // the hull: a slow drift, then a leap through the field and away
+    const z = -L * .04 * t - (go > 0 ? (Math.exp(go * 9) - 1) * L * .35 : 0); ship.position.set(0, 0, z);
+    const spool = (1 + 1.4 * clamp(t / JUMP) + beat * .6) * (1 - clamp(go / .25) * .6);
+    for (const [g, core] of engines) { g.scale.setScalar(D.glow * 3.4 * spool); core.scale.setScalar(D.glow * 1.1 * spool); }
+    ring.scale.setScalar(L * (.15 + .75 * open) * (1 + go * 1.5)); ringMat.uniforms.t.value = t; ringMat.uniforms.k.value = open * (1 + beat * .35) * (go > 0 ? 1 + go * 6 : 1);
+    flare.scale.setScalar(L * (.3 * open + beat * .15 + (go > 0 ? go * go * 30 : 0)));
+    const len = Math.max(1, -z), w = L * .006 * (1 - clamp(go / .6)); trail.scale.set(w, len, w); trail.position.set(0, -L * .01, L * .45 - len / 2); trail.material.opacity = go > 0 ? .55 * clamp(go / .06) * (1 - clamp((go - .15) / .35)) : 0;
+    white.material.opacity = clamp((t - (END - .45)) / .4);
+    r.render(scene, cam);
+  };
+  window.renderAt(D.t || 0); return true;
+};
+window.__ready = true;
+</script>

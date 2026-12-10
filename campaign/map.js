@@ -100,27 +100,28 @@ function drawFronts(ctl){drawZones(ctl||Campaign.control(state.fronts,state.comp
 function selectSystem(id){if(!byId[id])return;selected=id;refresh();}
 function updateFleet(){refresh();}
 function setView(v){view=v;$('codexview').hidden=v!=='codex';$('tabCodex').classList.toggle('current',v==='codex');if(v==='codex')renderCodex();$('arrival').hidden=v!=='arrival';$('boardview').hidden=v!=='board';$('yard').hidden=v!=='yard';$('crewview').hidden=v!=='crew';$('tabMap').classList.toggle('current',v==='map'||v==='arrival'||v==='board');if(v==='board')renderBoard();$('tabShip').classList.toggle('current',v==='yard');$('tabCrew').classList.toggle('current',v==='crew');if(v==='yard')openYard();else closeYard();if(v==='crew')renderCrew();}
-// Jumping moves the flagship at once and opens the arrival screen for the new system.
+// Jumping moves the flagship at once and opens the arrival screen for the new system, with the jump film over it
+// (campaign/jump.js) saying where the fleet came out.
 // A course that runs into a blockade stops there: fight it, run it, or turn back.
 function travel(id){const here=state.system&&byId[state.system]?state.system:HOME;if(id===here){showArrival(id,here,0);return;}const course=courseTo(here,id),path=course.path;if(path.length<2){toast(course.sealed?`The lanes into ${byId[id].name} are closed by Fleet order.`:'No established jump route.');return;}
  // Ambushes can only come before the blockade: the blockade itself is the fight waiting there.
  const leg=legOf(course),open=course.stop?leg.slice(0,-1):leg;
  const hit=Campaign.rollInterception(open,act(),rand,ambushScale);
- if(hit){underWay(open.indexOf(hit));arriveAt(hit);ambush(hit,id);return;}
+ if(hit){underWay(open.indexOf(hit));arriveAt(hit);playJump({at:hit,from:here,dest:id,stop:'contact'});ambush(hit,id);return;}
  // A rival who got away may be waiting in their own space (crew/rivals.js), and anything can happen on the lane (crew/events.js).
  const rv=Rivals.ambush(state.rivals,open,Math.min(act(),3),state.attempts,rand);
- if(rv){underWay(open.indexOf(rv.at));arriveAt(rv.at);rivalAmbush(rv.rival,rv.at,id);return;}
+ if(rv){underWay(open.indexOf(rv.at));arriveAt(rv.at);playJump({at:rv.at,from:here,dest:id,stop:'contact'});rivalAmbush(rv.rival,rv.at,id);return;}
  underWay(leg.length-1);
- if(course.stop){arriveAt(course.stop);blockade(course.stop,id,leg[leg.length-2]);return;}
- arriveAt(id);
+ if(course.stop){arriveAt(course.stop);playJump({at:course.stop,from:here,dest:id,stop:'blockade'});blockade(course.stop,id,leg[leg.length-2]);return;}
+ arriveAt(id);playJump({at:id,from:here,jumps:path.length-1});
  const ev=Events.roll(eventCtx(id),rand);
  if(ev){state.laneEvent={id:ev.id,at:id,from:here};persist();showLaneEvent();return;}
  showArrival(id,here,path.length-1);}
 // Carrying on after slipping an ambush or running a blockade: no new ambush rolls, but the next blockade still stops the fleet.
 function onward(dest){const from=state.system,course=courseTo(from,dest),leg=legOf(course);if(leg.length<2){refresh();return;}
  underWay(leg.length-1);
- if(course.stop){arriveAt(course.stop);blockade(course.stop,dest,leg[leg.length-2]);return;}
- arriveAt(dest);showArrival(dest,from,leg.length-1);}
+ if(course.stop){arriveAt(course.stop);playJump({at:course.stop,from,dest,stop:'blockade'});blockade(course.stop,dest,leg[leg.length-2]);return;}
+ arriveAt(dest);playJump({at:dest,from,jumps:leg.length-1});showArrival(dest,from,leg.length-1);}
 function blockade(at,dest,back){const dead=new Set((state.rivals||[]).filter(r=>r.status==='dead').map(r=>r.name));let x;for(let i=0;i<6;i++){state.interceptSeed++;x=Campaign.blockade(at,act(),state.interceptSeed);if(!dead.has(x.captain))break;}state.ambush={x,dest,blockade:true,back};persist();showAmbush();}
 // Running a blockade is harder than slipping an ambush, and costs more hull either way.
 const BLOCKADE_RUN={chance:.75,cost:.06,fail:.1};
@@ -130,14 +131,16 @@ function arriveAt(id){state.system=id;selected=id;if(!state.visited.includes(id)
 function ambush(at,dest){const dead=new Set((state.rivals||[]).filter(r=>r.status==='dead').map(r=>r.name));let x;for(let i=0;i<6;i++){state.interceptSeed++;x=Campaign.interception(at,act(),state.interceptSeed);if(!dead.has(x.captain))break;}state.ambush={x,dest};persist();showAmbush();}
 function showAmbush(){const a=state.ambush;if(!a)return;const x=a.x,spec=Campaign.encounter(x,cctx()),fleet=deployedShips(),eng=Math.round(Math.min(...fleet.map(r=>(r.sub||{}).engines??100))),chance=Campaign.fleetFleeChance(fleet),pct=Math.round(chance*100),onward=a.dest&&a.dest!==x.system;setView('map');selectSystem(x.system);
  if(a.blockade){const run=Math.round(chance*BLOCKADE_RUN.chance*100)/100,rp=Math.round(run*100),back=byId[a.back]?a.back:null;
-  openModal(x.name,'CONTACT / THE LANE IS HELD',`<p>${x.brief}</p><div class="commander-brief">${Personnel.portrait({name:x.captain,faction:spec.hail.faction,asset:spec.hail.asset})}<div><small>${spec.hail.faction}</small><b>${x.captain}</b><blockquote>“${spec.hail.line}”</blockquote><p>${x.intel}</p></div></div><p>Break the blockade for salvage worth about <b>${pay(x)}</b> requisition and the lane stays open while the ${byId[x.system].region} front holds. Or run it${onward?' for '+byId[a.dest].name:''}: a <b>${rp}%</b> chance, ${Math.round(BLOCKADE_RUN.cost*100)}% of every hull if you get through and ${Math.round(BLOCKADE_RUN.fail*100)}% and the fight if you do not.${back?` Or turn back to ${byId[back].name} untouched.`:''}</p>${flagshipLine()}`,[
+  openModal(x.name,'CONTACT / THE LANE IS HELD',`<p>${x.brief}</p>${foeLine(x.captain,spec.hail,x.intel)}<p>Break the blockade for salvage worth about <b>${pay(x)}</b> requisition and the lane stays open while the ${byId[x.system].region} front holds. Or run it${onward?' for '+byId[a.dest].name:''}: a <b>${rp}%</b> chance, ${Math.round(BLOCKADE_RUN.cost*100)}% of every hull if you get through and ${Math.round(BLOCKADE_RUN.fail*100)}% and the fight if you do not.${back?` Or turn back to ${byId[back].name} untouched.`:''}</p>${flagshipLine()}`,[
    ...(back?[{label:'Turn back',run:()=>{state.ambush=null;closeModal();underWay(1);arriveAt(back);toast(`The fleet fell back to ${byId[back].name}.`);}}]:[]),{label:`Run the blockade · ${rp}%`,run:()=>flee(run)},{label:'Battle stations',primary:true,run:()=>launch(spec)}],{locked:true});return;}
- openModal(x.name,'CONTACT / HOSTILES IN THE LANE',`<p>${x.brief}</p><div class="commander-brief">${Personnel.portrait({name:x.captain,faction:spec.hail.faction,asset:spec.hail.asset})}<div><small>${spec.hail.faction}</small><b>${x.captain}</b><blockquote>“${spec.hail.line}”</blockquote><p>${x.intel}</p></div></div><p>Turn and fight for salvage worth about <b>${pay(x)}</b> requisition, or try to break away${onward?' and carry on to '+byId[a.dest].name:''}. ${fleet.length>1?'Your fleet moves at the pace of its slowest ship and':flag().shipName} has a <b>${pct}%</b> chance of slipping them${eng<100?` with ${fleet.length>1?'the worst':'her'} engines at ${eng}%`:''}.</p>${flagshipLine()}`,[
+ openModal(x.name,'CONTACT / HOSTILES IN THE LANE',`<p>${x.brief}</p>${foeLine(x.captain,spec.hail,x.intel)}<p>Turn and fight for salvage worth about <b>${pay(x)}</b> requisition, or try to break away${onward?' and carry on to '+byId[a.dest].name:''}. ${fleet.length>1?'Your fleet moves at the pace of its slowest ship and':flag().shipName} has a <b>${pct}%</b> chance of slipping them${eng<100?` with ${fleet.length>1?'the worst':'her'} engines at ${eng}%`:''}.</p>${flagshipLine()}`,[
   {label:`Break away · ${pct}%`,run:()=>flee(chance)},{label:'Battle stations',primary:true,run:()=>launch(spec)}],{locked:true});}
 function flee(chance){const a=state.ambush;if(!a)return;const x=a.x,b=a.blockade;
  if(rand()<chance){if(x.rivalId)state.rivals=state.rivals.map(r=>r.id===x.rivalId?{...r,readyAt:state.attempts+1}:r);state.ambush=null;scrape(b?BLOCKADE_RUN.cost:.03);persist();closeModal();if(a.dest&&a.dest!==x.system)onward(a.dest);else refresh();toast(b?'You ran the blockade. It still holds the lane behind you.':deployedShips().length>1?'The fleet slipped the ambush with minor damage.':'You slipped the ambush with minor damage.');return;}
  scrape(b?BLOCKADE_RUN.fail:.06);a.failed=true;persist();refresh();
  openModal('They have matched your vector','CONTACT / BREAKAWAY FAILED',`<p>The drive spooled too slowly. ${x.captain} raked your hulls as you turned, costing ${b?Math.round(BLOCKADE_RUN.fail*100):6}% of each, and is closing to engage.</p>${flagshipLine()}`,[{label:'Battle stations',primary:true,run:()=>launch(Campaign.encounter(x,cctx()))}],{locked:true});}
+// Who is out there, without a portrait (faces are kept for the act finales): name, faction, hail and what they do.
+function foeLine(name,hail,intel){return `<div class="foe"><small>${hail.faction}</small><b>${name}</b><blockquote>“${hail.line}”</blockquote><p>${intel}</p></div>`;}
 function flagshipLine(){const f=deployedShips(),row=r=>`${esc(r.shipName)} (${r.ship}, hull ${Math.round((r.hull??1)*100)}%)`;return `<p><b>${f.length>1?'Fleet':'Flagship'}:</b> ${f.map(row).join(' · ')} · Requisition ${state.credits.toLocaleString()}</p>`;}
 // Breaking away from an ambush costs every ship that is flying a little hull.
 function scrape(d){for(const r of deployedShips())r.hull=Math.max(.25,(r.hull??1)-d);}

@@ -8,22 +8,29 @@ function close(){if(!modalLocked)closeModal();}
 function closeModal(){modalLocked=false;$('veil').hidden=true;harlanQuiet();}
 // A finale's briefing lists the boss's phases, so the captain knows what each stage of the fight brings.
 function phaseHtml(m){return `<div class="phases"><small>BATTLE PHASES</small>${m.boss.phases.map((p,i)=>`<div><b>${i+1} · ${p.name}</b><span>${i?`below ${Math.round(p.at*100)}% hull`:'from the start'}</span></div>`).join('')}</div>`;}
-// Advice only: a player may still launch an uneven or damaged fleet.
-function readinessHtml(spec){
- const fleet=deployedShips(),foes=spec.enemies.length+(spec.enemies.length?Campaign.reinforcements(spec,fleet.length).length:0),
-       waves=(spec.goal.waves||[]).length,need=spec.boss?3:spec.goal.type==='defend'||spec.goal.type==='pursuit'||spec.enemies.length>1?2:1,
-       damaged=fleet.filter(s=>(s.hull??1)<.65),
-       notes=[foes+' initial hostile'+(foes===1?'':'s')+(waves?' plus '+waves+' later wave'+(waves===1?'':'s'):''),
-              'Suggested deployment: '+need+' ship'+(need===1?'':'s')+(fleet.length<need?' — your fleet is below this recommendation':''),
-              damaged.length?damaged.map(s=>esc(s.shipName)).join(', ')+' below 65% hull — consider repairing at a starbase':null,
-              spec.boss?'Finale: additional enemies may arrive as the boss takes damage':null,
-              fleet.length>1?'Extra escorts may cause enemy reinforcements; the payout does not increase':null].filter(Boolean);
- return '<div class="notes"><small>TACTICAL READINESS · ADVISORY, NOT A REQUIREMENT</small>'+notes.map(s=>'<div>'+s+'</div>').join('')+'</div>';
+// The facts a captain needs before launching, one row each: objective, hostiles, fleet, reward. Advice only: a
+// player may still launch an uneven or damaged fleet, so shortfalls show as warnings beneath, not as blocks.
+function factsHtml(spec,objective,reward){
+ const fleet=deployedShips(),extra=spec.enemies.length?Campaign.reinforcements(spec,fleet.length):[],waves=(spec.goal.waves||[]).length,
+       need=spec.boss?3:spec.goal.type==='defend'||spec.goal.type==='pursuit'||spec.enemies.length>1?2:1,
+       count=new Map();for(const e of spec.enemies)count.set(e.name,(count.get(e.name)||0)+1);
+ const foes=[...count].map(([n,k])=>(k>1?k+' × ':'')+esc(n)).join(' · ')+(extra.length?` · ${extra.length} more answer${extra.length===1?'s':''} a larger fleet`:'')+(waves?` · then ${waves} wave${waves===1?'':'s'}`:''),
+       ship=r=>`${esc(r.shipName)} <span class="dim">${Math.round((r.hull??1)*100)}%</span>`,
+       warn=[fleet.length<need&&(spec.boss||state.ships.length>fleet.length)?`Suggested: ${need} ship${need===1?'':'s'}. You are taking ${fleet.length}.`:null,
+             ...fleet.filter(s=>(s.hull??1)<.65).map(s=>`${esc(s.shipName)} is below 65% hull. Repairs are only done at starbases.`),
+             spec.boss?'More enemies arrive as the boss takes damage.':null].filter(Boolean);
+ const row=(k,v)=>`<div><small>${k}</small><span>${v}</span></div>`;
+ return `<div class="facts">${row('Objective',objective)}${spec.enemies.length?row('Hostiles',foes):''}${row(fleet.length>1?'Your fleet':'Your ship',fleet.map(ship).join(' · '))}${reward?row('Reward',reward):''}</div>${warn.length?`<div class="warn">${warn.map(w=>`<div>${w}</div>`).join('')}</div>`:''}`;
 }
+// A story operation's briefing: the situation in a paragraph, then the facts. Only an act finale shows faces: the
+// officer who briefs it, the boss's portrait and tactics, and the phases of the fight.
 function briefing(m){if(!isUnlocked(m.id)){toast('This operation has not yet been unlocked.');return;}if(state.completed.includes(m.id)){toast('This mission has already been completed.');return;}const spec=Campaign.storyEncounter(m.id,cctx()),lead=leadFor(m),foe=commanderByMission(m.id);
- openModal(m.name,(m.boss?finaleOf(m).toUpperCase():'MERIDIAN NAVAL COMMAND')+' / OPERATION '+String(m.id).padStart(2,'0'),`${txCard(lead,`${officerName(lead).toUpperCase()} · ${postTitle(lead).toUpperCase()}`,Personnel.briefLines[m.id])}<p>${m.brief}</p><p><b>Primary objective:</b> ${m.objective}</p>${m.boss?phaseHtml(m):''}${notesHtml(spec)}<div class="commander-brief">${Personnel.portrait(foe)}<div><small>${foe.faction}</small><b>${m.captain}</b><blockquote>“${foe.line}”</blockquote><p>${m.kind} · ${m.intel}</p><p><b>Commander's tactics:</b> ${foe.tactics||'Intelligence incomplete.'}</p></div></div><p><b>Battle controls:</b> Press 5–9 for officer commands; J cycles hostile contacts; H orders an escorted convoy to hold or resume (also available as a button). Each bridge ability has its own cooldown.</p>${flagshipLine()}${readinessHtml(spec)}<p>Battle damage carries into later operations. Repairs and rearming are only available at starbases.</p>`,[
+ const facts=factsHtml(spec,m.objective,`${pay(m)} requisition`);
+ const body=m.boss?`${txCard(lead,`${officerName(lead).toUpperCase()} · ${postTitle(lead).toUpperCase()}`,Personnel.briefLines[m.id])}<p>${m.brief}</p>${facts}${phaseHtml(m)}${notesHtml(spec)}<div class="commander-brief">${Personnel.portrait(foe)}<div><small>${foe.faction}</small><b>${m.captain}</b><blockquote>“${foe.line}”</blockquote><p><b>Tactics:</b> ${foe.tactics||m.intel}</p></div></div>`
+   :`<p>${m.brief}</p>${facts}${notesHtml(spec)}`;
+ openModal(m.name,(m.boss?finaleOf(m).toUpperCase():'MERIDIAN NAVAL COMMAND')+' / OPERATION '+String(m.id).padStart(2,'0'),body,[
  {label:'Return to sector map',run:close},
- {label:'Launch operation',primary:true,run:()=>launch(spec)}],{wide:true});}
+ {label:'Launch operation',primary:true,run:()=>launch(spec)}],{wide:!!m.boss});}
 // Starbase mission board: hand-written station missions, generated contracts, and the orders already accepted.
 let boardStation='meridian';
 function boardSide(id){return Campaign.sideMissions(id,Math.min(act(),Campaign.ACTS.length),state.sideDone).filter(m=>!state.orders.includes(m.id));}
@@ -51,6 +58,6 @@ function hire(r){const cost=price(r.cost);if(state.hired.includes(r.id)||state.c
  openModal(`${r.given} joins the crew`,`${STATIONS[boardStation].name.toUpperCase()} / NEW OFFICER`,`<div class="brief-lead">${Personnel.portrait(r)}<div><small>${r.postName.toUpperCase()} · ${r.ability.toUpperCase()}</small><p>“${r.voice}”</p></div></div><p>${r.effect} ${holder?`Put ${r.short} on duty now and ${officerName(holder)} goes to the reserve; you can swap them back on the Officers screen.`:''}</p>`,[{label:'Keep in reserve',run:close},{label:`Assign as ${r.postName}`,primary:true,run:()=>{close();state.crew={...state.crew,[r.post]:r.id};persist();toast(`${r.given} is on duty as ${r.postName}.`);}}]);}
 function accept(o){if(heldOrders().length>=MAX_ORDERS){toast(`You can hold ${MAX_ORDERS} orders at once.`);return;}if(o.kind==='side')state.orders=[...state.orders,o.id];else state.contracts=[...state.contracts,o];persist();renderBoard();refresh();toast(`${o.name} accepted. Target: ${byId[o.system].name}.`);}
 function abandon(o){if(o.kind==='side')state.orders=state.orders.filter(id=>id!==o.id);else state.contracts=state.contracts.filter(c=>c.id!==o.id);if(STATIONS[o.station])state.rep=Campaign.adjustRep(state.rep,o.station,Campaign.REP.abandon);persist();renderBoard();refresh();toast(`${o.name} abandoned. ${STATIONS[o.station]?STATIONS[o.station].name+' standing '+Campaign.REP.abandon+'.':''}`);}
-function orderBriefing(o){const spec=Campaign.encounter(o,cctx()),foe={name:o.captain||o.enemies[0].name,faction:spec.hail.faction,asset:spec.hail.asset};
- openModal(o.name,`${stationOf(o).toUpperCase()} / ${orderLabel(o).toUpperCase()}`,`<p>${o.brief}</p><p><b>Objective:</b> ${o.objective}</p>${o.legs?`<p><b>The run:</b> ${legRoute(o)}. ${o.hud}.${o.leg?` The ${(o.goal.convoy||'convoy').split(' · ')[0]} is at ${Math.round(o.goal.convoyHull*100)}% hull.`:''}</p>`:''}<div class="commander-brief">${Personnel.portrait(foe)}<div><small>${foe.faction}</small><b>${foe.name}</b><blockquote>“${spec.hail.line}”</blockquote><p>${o.intel}</p><p><b>Hostiles:</b> ${o.enemies.map(e=>e.name).join(' · ')}</p></div></div><p><b>Reward:</b> ${pay(o)} requisition${o.giver?', paid by '+o.giver:''}.</p>${notesHtml(spec)}${flagshipLine()}${readinessHtml(spec)}`,[
+function orderBriefing(o){const spec=Campaign.encounter(o,cctx()),run=o.legs?` <span class="dim">· ${legRoute(o)}${o.leg?`, the ${(o.goal.convoy||'convoy').split(' · ')[0]} at ${Math.round(o.goal.convoyHull*100)}% hull`:''}</span>`:'';
+ openModal(o.name,`${stationOf(o).toUpperCase()} / ${orderLabel(o).toUpperCase()}`,`<p>${o.brief}</p>${factsHtml(spec,o.objective+run,`${pay(o)} requisition${o.giver?', paid by '+o.giver:''}`)}${notesHtml(spec)}`,[
   {label:'Not yet',run:close},{label:'Launch',primary:true,run:()=>launch(spec)}]);}

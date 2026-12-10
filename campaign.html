@@ -71,6 +71,7 @@
 #modal.wide{width:min(840px,100%)}
 #modalbody .trophy{display:grid;gap:4px;margin:14px 0;padding:12px 16px;border:1px solid #c9a15a;border-radius:12px;background:linear-gradient(120deg,rgba(80,58,20,.55),rgba(20,16,10,.6))}#modalbody .trophy small{color:#e8c27a;letter-spacing:.14em;font-size:10px}#modalbody .trophy b{color:#ffe1a8;font-size:15px}#modalbody .trophy span{color:#d9cdb6;font-size:12px}
 #modalbody .tx{display:grid;grid-template-columns:128px minmax(0,1fr);gap:20px;align-items:center;margin:16px 0;padding:14px 18px 14px 14px;border-radius:16px;background:linear-gradient(120deg,rgba(22,48,74,.92),rgba(8,16,26,.92));border:1px solid rgba(120,170,220,.38)}#modalbody .tx .crew-portrait{width:128px;height:148px;border-radius:12px;font-size:34px}#modalbody .tx .crew-portrait.classified span{width:64px;height:64px}#modalbody .tx small{display:block;font:11px 'JetBrains Mono',monospace;letter-spacing:.16em;color:#9fd8ff;margin-bottom:8px}#modalbody .tx p{margin:0;font-size:18px;font-weight:300;line-height:1.5;color:#fff}#modalbody .tx.admiral{background:linear-gradient(120deg,rgba(66,48,22,.92),rgba(14,11,7,.92));border-color:rgba(255,205,140,.45)}#modalbody .tx.admiral small{color:var(--amber)}
+#modalbody .facts{display:grid;gap:6px;margin:14px 0;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)}#modalbody .facts div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;font-size:14px;line-height:1.45}#modalbody .facts small{font:11px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding-top:2px}#modalbody .dim{color:var(--dim)}#modalbody .warn{margin:-6px 0 14px;padding:8px 16px;font-size:13px;line-height:1.5;color:var(--amber)}#modalbody .foe{margin:14px 0;padding:10px 16px;border-left:3px solid #b9716a;background:rgba(140,70,70,.12)}#modalbody .foe small{display:block;font:10px 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#cf9990}#modalbody .foe b{color:#f2bba5}#modalbody .foe blockquote{margin:6px 0 0;font-style:italic;color:#ded0ce}#modalbody .foe p{margin:6px 0 0;font-size:14px;color:var(--dim)}
 #modalbody .commander-brief{grid-template-columns:128px 1fr}#modalbody .commander-brief .crew-portrait{width:128px;height:148px;border-radius:12px}
 #modalbody .notes,#modalbody .warlog,#modalbody .fronts{margin:14px 0;padding:12px 16px;border-radius:12px;background:rgba(120,180,255,.07);border:1px solid rgba(120,180,255,.3)}#modalbody .notes small,#modalbody .warlog small,#modalbody .fronts small{display:block;font:11px 'JetBrains Mono',monospace;letter-spacing:.16em;color:#9fd8ff;margin-bottom:6px}#modalbody .notes div{font-size:14px;line-height:1.5;padding:2px 0}#modalbody .warlog div{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:2px 0}#modalbody .warlog span:last-child{color:var(--dim);text-align:right}
 #modalbody .fr{display:grid;grid-template-columns:190px 1fr 130px;gap:12px;align-items:center;font-size:14px;padding:3px 0}#modalbody .fr em{font-style:normal;color:var(--amber)}#modalbody .fr b{font-weight:500;text-align:right}.fbar{position:relative;display:block;height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(255,90,80,.35),rgba(255,255,255,.12) 50%,rgba(110,170,255,.35))}.fbar i{position:absolute;left:0;top:-2px;bottom:-2px;border-right:2px solid #fff}
@@ -108,6 +109,24 @@
 #foes{position:absolute;left:480px;top:732px;width:1056px}#foelist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}.foe{display:flex;gap:12px;align-items:center;min-height:106px;padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03)}.foe .crew-portrait{width:70px;height:80px;border-radius:8px}.foe b{display:block;font-size:15px;font-weight:500}.foe small{display:block;margin:2px 0 6px;font-size:12px;color:var(--dim)}.foe .k{font-size:10px}.foe.unknown{justify-content:center;text-align:center;font-size:13px;color:var(--faint);border-style:dashed}
 /* opening briefing */
 /* prologue film */
+/* the jump between systems (campaign/jump.js) */
+#jumpfilm{position:absolute;inset:0;z-index:47;background:#000;overflow:hidden;cursor:pointer}#jumpfilm[hidden]{display:none}
+#jumpvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#jumpfilm .bar{position:absolute;left:0;width:1600px;height:86px;background:#000}#jumpfilm .bar.t{top:0}#jumpfilm .bar.b{bottom:0}
+#jumphud{position:absolute;right:120px;bottom:132px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-shadow:0 2px 14px #000;transition:opacity .25s}
+#jumphud .k{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.22em;text-transform:uppercase;color:#9fd8ff}#jumphud .k b{color:#fff;font-weight:500}
+#jumpcount{font:200 112px/1 'Inter Tight',sans-serif;color:#fff;font-variant-numeric:tabular-nums}#jumpcount.tick{animation:jumpBeat .9s ease-out both}
+@keyframes jumpBeat{0%{opacity:0;transform:scale(1.35)}18%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:.25;transform:scale(.96)}}
+#jumpfilm.leap #jumphud,#jumpfilm.flash #jumphud{opacity:0}
+#jumpflash{position:absolute;inset:0;background:#eaf4ff;opacity:0;pointer-events:none}#jumpfilm.flash #jumpflash{opacity:1;transition:opacity .25s ease-in}#jumpfilm.arrived #jumpflash{opacity:0;transition:opacity .9s ease-out}
+#jumpfilm.arrived{background:rgba(2,4,8,.9);transition:background .9s}#jumpfilm.arrived #jumpvid{opacity:0;transition:opacity .4s}
+#jumparrive{position:absolute;left:0;right:0;top:350px;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;text-shadow:0 2px 18px #000;pointer-events:none}
+#jumpfilm.arrived #jumparrive{opacity:1;transition:opacity .6s .15s}
+#jumparrive .k{font:500 12px 'JetBrains Mono',monospace;letter-spacing:.24em;text-transform:uppercase;color:#9fd8ff}#jumparrive h2{margin:0;font-size:54px;font-weight:200;letter-spacing:-.01em}#jumparrive span:last-child{font-size:16px;color:var(--dim)}
+#jumpfilm.alarm #jumparrive .k{color:#ff9a7a}
+#jumpfilm.gone{opacity:0;transition:opacity .5s}
+#jumpskip{position:absolute;right:64px;bottom:28px;height:34px;padding:0 16px;border-radius:17px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.35);font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+#jumpfilm.still #jumphud,#jumpfilm.still .bar{display:none}
 #prologue{position:absolute;inset:0;z-index:45;background:#000;overflow:hidden}#prologue[hidden]{display:none}
 #proshots,.proshot,#proplot,#prograin,#provig,#profade{position:absolute;inset:0;width:1600px;height:900px}
 .proshot{background:center/cover no-repeat;object-fit:cover;will-change:transform,opacity}#proplot{opacity:0}
@@ -227,6 +246,13 @@
 </section>
 <header id="top"><span id="brand">BROADSIDE</span><nav class="nav" aria-label="Campaign commands"><button class="current" id="tabMap">Map</button><button id="tabShip">Shipyard</button><button id="tabCrew">Officers</button><button id="tabCodex">Codex</button><button id="tabIntel">Intel</button><button id="tabNew">Saves</button><button id="tabDuel">Skirmish ↗</button></nav><span id="topright"><span id="fleetstatus" aria-live="polite"></span><button id="ambToggle" type="button" aria-label="Ship ambience" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"></path><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"></path><path class="x" d="M16 9l6 6M22 9l-6 6"></path></svg></button></span></header>
 <div id="notice" role="status" aria-live="polite"></div>
+<section id="jumpfilm" hidden aria-label="Jump">
+<video id="jumpvid" muted playsinline preload="auto" aria-hidden="true"></video><i class="bar t"></i><i class="bar b"></i>
+<div id="jumphud" role="status"><span class="k"><b id="jumpship"></b> · jump drive · course laid in for <b id="jumpdest"></b></span><span class="k">Jumping in</span><div id="jumpcount"></div></div>
+<div id="jumpflash"></div>
+<div id="jumparrive" role="status"><span class="k" id="jumpak"></span><h2 id="jumpat"></h2><span id="jumpwhere"></span></div>
+<button id="jumpskip" type="button">Skip <kbd>Esc</kbd></button>
+</section>
 <section id="prologue" hidden aria-label="Prologue">
 <div id="proshots"></div><canvas id="proplot" width="1600" height="900"></canvas>
 <div id="provig"></div><div id="prograin"></div><i class="bar t"></i><i class="bar b"></i>
@@ -270,6 +296,7 @@
 <script src="campaign/crew.js"></script>
 <script src="campaign/drama.js"></script>
 <script src="campaign/prologue.js"></script>
+<script src="campaign/jump.js"></script>
 <script src="campaign/reports.js"></script>
 <script type="importmap">
 {"imports":{

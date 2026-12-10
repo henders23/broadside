@@ -1,6 +1,6 @@
 # Art, voice and models still to make
 
-The named portrait roster is complete, and all 21 bridge officers' battle-opening lines are recorded. Still needed: one 3D ship model (the Bloom-Mother). The prompts below are kept for reference.
+The named portrait roster is complete, and all 21 bridge officers' battle-opening lines are recorded. Every 3D ship model is in, the Bloom-Mother last. The prompts below are kept for reference.
 
 **25 October 2026 status:** all eight named characters now display distinct **photorealistic generated portraits**, cropped from `img/commanders/photoreal-atlas.webp` (4 × 2; 96 × 120 pixels per tile), through `crew/personnel.js` and `crew/personnel.css`. Earlier 768 × 960-viewBox SVG concept portraits remain as fallbacks in `img/commanders/<id>.svg`. High-resolution per-character WebP masters were generated but are not in GitHub; the current atlas is optimised for the small in-game UI. Harlan's 13 transmissions are now recorded (see below).
 
@@ -102,11 +102,11 @@ Each campaign battle opens with a line from a bridge officer (`OPENERS`, `FRIEND
 
 ## Ship and station models
 
-**Status.** In the game: the Revenant, Sentinel, Pyre, Arbiter, Thrall, civilian transport and defence station. **Still needed: the Bloom-Mother** (prompt 5), which is the Wraith scaled up for now. Spare models from the same set, not yet used, could become new hulls later: a white swept-wing cruiser, a black and chrome clawed ship, a white armoured cruiser, a long dark warship and a crescent-shaped dreadnought (the last two carry a planet that would need cutting away).
+**Status.** All in the game: the Revenant, Sentinel, Pyre, Arbiter, Bloom-Mother, Thrall, civilian transport and defence station. The Bloom-Mother came out as a fleshy red, ribbed manta about as wide as it is long (0.95 × 0.31 × 1), with a skull-like prow; the game keeps its own colours rather than tinting it green. Spare models from the same set, not yet used, could become new hulls later: a white swept-wing cruiser, a black and chrome clawed ship, a white armoured cruiser, a long dark warship and a crescent-shaped dreadnought (the last two carry a planet that would need cutting away).
 
-Today several ships reuse another hull's model with a tint and a scale, and two of them borrow the player's own ships:
+Before these models arrived, several ships reused another hull's model with a tint and a scale, and two of them borrowed the player's own ships:
 
-| Ship | Uses now | Seen in |
+| Ship | Used before its own model | Seen in |
 | --- | --- | --- |
 | Revenant (Ash Fleet minelayer) | the player's Warden, tinted red | every Ash Fleet fight in Acts I and II |
 | Sentinel (Directorate lance frigate) | the player's Halberd, tinted silver | Act II machine work, the Arbiter fight |

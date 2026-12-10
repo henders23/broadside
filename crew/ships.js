@@ -171,7 +171,7 @@
   // its guns are taken off in battle) and the defence station (the Warden's guns, no engines).
   variant('transport', 'sabre', { name: 'Civilian transport', cls: 'Civilian transport', own: { len: 250, dims: [0.201, 0.213, 0.986], size: 1093436 }, intel: 'An unarmed civilian transport.' });
   variant('station', 'warden', { name: 'Defence station', cls: 'Defence station', own: { len: 320, dims: [0.821, 0.579, 0.997], size: 1072468, engines: [] }, intel: 'A fixed Navy station with guns of its own.' });
-  // Act bosses (campaign only): an existing hull re-armed, most with a model of its own. Weapons a later phase unlocks are listed
+  // Act bosses (campaign only): an existing hull re-armed, each with a model of its own. Weapons a later phase unlocks are listed
   // in the encounter's boss phases (crew/campaign-data.js) and stay silent until crew/fleet-controller.js frees them.
   // A variant of an existing hull: its model scaled by modelScale (hit ellipsoids, gun and engine positions scale with
   // it), new stats, boosted weapons (`boost`, by weapon id), some dropped (`drop`) and extra ones (`extra`).
@@ -209,7 +209,7 @@
     boost: { rail: { dmg: 320, reload: 9 }, beams: { dps: 95 } },
     extra: [{ ...CLASSES.halberd.weapons.find(w => w.id === 'lance'), id: 'judgement', label: 'Judgement lance', special: true, key: '', dps: 600, guns: [[0, 2, -128]] }],
     intel: 'The Directorate mind in a hull: heavy, fast-recharging shields, beam arrays and a railgun. Its shield lattice only falls when the node ships do.' });
-  bossClass('mother', 'wraith', { name: 'Bloom-Mother', cls: 'Wraith brood-mother', modelScale: 1.8, tint: [0.85, 1.1, 0.85],
+  bossClass('mother', 'wraith', { name: 'Bloom-Mother', cls: 'Wraith brood-mother', own: { len: 400, dims: [0.952, 0.311, 1], size: 1019980, glow: 1.8 },
     stats: { hull: 4500, shield: 640, regen: 34, hullRegen: 12, vmax: 46, accel: 3, turn: deg(6.5), pref: 1900 },
     boost: { plasma: { dmg: 85 }, spores: { salvo: 10 } },
     extra: [{ ...CLASSES.wraith.weapons.find(w => w.id === 'spores'), id: 'storm', label: 'Spore storm', special: true, salvo: 20, reload: 9, dmg: 40 }],

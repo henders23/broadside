@@ -34,7 +34,7 @@ for(const [k,base,special] of [['pyre','revenant','inferno'],['arbiter','seraph'
 for(const k of ['sentinel','thrall','transport','station']){
  const V=CLASSES[k];assert.ok(V.campaignOnly&&V.enemyOnly&&!V.boss&&!V.capturable,k);assert.equal(shipyardHull(k),null);
 }
-// Models: one file per hull. Only the Bloom-Mother still borrows another's (the Wraith's, scaled up). A model of its own
+// Models: one file per hull, none borrowed. A model of its own
 // is unit-sized and bow-forward, so the class's scale is its length and it needs no turn; the recorded size is the file's.
 {
  const files=new Map();
@@ -42,8 +42,8 @@ for(const k of ['sentinel','thrall','transport','station']){
   const f=C.model?CLASSES[C.model].url:C.url;assert.ok(fs.existsSync(f),k+' model file '+f);
   if(!C.model){assert.equal(fs.statSync(f).size,C.size,k+' size');assert.ok(!files.has(f),k+' shares '+f+' with '+files.get(f));files.set(f,k);}
  }
- assert.equal(Object.values(CLASSES).filter(C=>C.model).map(C=>C.key).join(),'mother','only the Bloom-Mother borrows a model');
- for(const k of ['revenant','sentinel','pyre','arbiter','thrall','transport','station']){const C=CLASSES[k];assert.equal(C.url,'models/'+k+'.glb');assert.equal(C.rotY,0);assert.ok(!C.tint&&!C.modelScale,k+' uses its own textures at its own size');
+ assert.equal(Object.values(CLASSES).filter(C=>C.model).map(C=>C.key).join(),'','no hull borrows another\'s model');
+ for(const k of ['revenant','sentinel','pyre','arbiter','mother','thrall','transport','station']){const C=CLASSES[k];assert.equal(C.url,'models/'+k+'.glb');assert.equal(C.rotY,0);assert.ok(!C.tint&&!C.modelScale,k+' uses its own textures at its own size');
   assert.ok(C.hullE.r[2]<=C.scale/2&&C.shieldE.r[2]>C.hullE.r[2],k+' ellipsoids fit the hull');
   for(const w of C.weapons)for(const g of w.guns)assert.ok(Math.abs(g[2])<=C.scale*0.55,k+' '+w.id+' mounts on the hull');}
 }

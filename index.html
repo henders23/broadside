@@ -163,6 +163,8 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border
 .dn.tag{font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--hostile);text-shadow:0 0 8px #000}
 /* kill cam: the instruments fade and letterbox bars close in while the camera films the wreck */
 #hud.cine>*:not(#dmgnums){opacity:0!important;transition:opacity .4s}
+/* the boss entrance: the title card alone over the shot of the boss, the rest of the HUD back when it ends */
+#hud.bossin>*:not(#bosscard){opacity:0!important;transition:opacity .3s}
 #letterbox{position:absolute;inset:0;pointer-events:none;z-index:8}
 #letterbox i{position:absolute;left:0;right:0;height:11vh;background:#000;font-style:normal;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 #letterbox i:first-child{top:0;transform:translateY(-100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
@@ -1090,11 +1092,49 @@ function prep(gltf, scale, rotY) {
   return wrap;
 }
 const modelKey = C => C.model || C.key;   // enemy variants can reuse another class's hull
-function instanceModel(key) {
-  const C = CLASSES[key], m = templates[modelKey(C)].clone(true);
+// A page loads only the hulls it can show: a campaign battle the ones its encounter can field (battleHulls), the title
+// and skirmish pages every hull but the campaign's own. ensureModel(key) loads one more (once), and a ship made before
+// its model has arrived gets an empty frame that the model fills when it lands, so a hull nobody foresaw still appears.
+const modelLoads = {};
+function ensureModel(mk) {
+  if (templates[mk]) return Promise.resolve(templates[mk]);
+  const C = CLASSES[mk];
+  return modelLoads[mk] || (modelLoads[mk] = load(C.url, mk, C.size).then(g => (templates[mk] = prep(g, C.scale, C.rotY))));
+}
+function loadModels(keys) { return Promise.all([...new Set(keys.map(k => modelKey(CLASSES[k])))].map(ensureModel)); }
+function fillModel(key, m) {
+  const C = CLASSES[key];
   if (C.modelScale) m.scale.multiplyScalar(C.modelScale);   // bosses are bigger copies of an existing hull
   m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); lookMaterial(o.material, C); o.material.userData.base = o.material.color.clone(); } });
   return m;
+}
+function instanceModel(key) {
+  const mk = modelKey(CLASSES[key]);
+  if (templates[mk]) return fillModel(key, templates[mk].clone(true));
+  const frame = new THREE.Group();
+  ensureModel(mk).then(t => frame.add(fillModel(key, t.clone(true))), e => console.error(e));
+  return frame;
+}
+// Every hull a campaign battle (or the training exercise) can put on the field: the fleet, then every class the
+// encounter names (hostiles, waves, a boss's adds, friends, rivals), the convoy or station, the support ships that
+// match a larger fleet and the ship the reinforcement twist sends. The Navy ship a twist may send is loaded once that
+// twist is drawn (see boot).
+function battleHulls() {
+  const need = new Set(), add = k => { if (CLASSES[k]) need.add(k); };
+  const save = campaignMission ? readCampaignSave() : null, recs = campaignShips(save);
+  for (const r of recs) add(r.ship);
+  if (!recs.length) add(choice.ship);
+  if (training) add('scrapjaw');
+  if (campaignMission) {
+    const walk = o => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { if ((k === 'cls' || k === 'hull') && typeof v === 'string') add(v); else walk(v); } };
+    walk(campaignMission);
+    const g = campaignMission.goal || {}, lead = campaignMission.enemies[0].cls;
+    if (g.type === 'escort') add('transport');
+    if (g.type === 'defend') add(g.hull || 'station');
+    if (window.BroadsideCampaign) for (const e of window.BroadsideCampaign.reinforcements(campaignMission, 3)) add(e.cls);
+    if (window.BroadsideTwists) add(window.BroadsideTwists.support(lead).cls);
+  }
+  return [...need];
 }
 function lookMaterial(mat, C) {
   if (C.tint) mat.color.multiply(new THREE.Color().fromArray(C.tint));
@@ -1836,7 +1876,7 @@ function showOver() {
 function toMenu(page = 'main') {
   attractStop();
   state = 'menu'; game = null; fleet = null; bridge = null; clearWorld(); battleEnvironment.configure(0); player = enemy = null; Music.play('title'); Bed.sync(); placeCard(false);
-  display.visible = true; updateDisplay();
+  display.visible = true; if (!campaignMission && !training) buildDisplay(); updateDisplay();
   $('hud').hidden = true; $('over').hidden = true; $('pause').hidden = true; $('menu').hidden = false;
   showPage(page);
   Sfx.engine(0, false);
@@ -2763,16 +2803,17 @@ function drawCoach() {
   const c = $('coach'); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
 }
 $('coach-skip').addEventListener('click', () => { if (tutorial) { tutorial.skip(); drawCoach(); } });
-// Boss entrance: a title card and a slow orbit of the boss for the first few seconds (any key skips it).
+// Boss entrance: a title card and a slow orbit of the boss for the first few seconds (any key skips it). The rest of
+// the HUD is hidden meanwhile (#hud.bossin), so the card is not drawn over the panels.
 const BOSS_INTRO = 4.6;
 function bossEntrance() {
-  const B = fleet && fleet.boss; game.bossIntro = 0; game.bossWarn = null; $('bosscard').hidden = true;
+  const B = fleet && fleet.boss; game.bossIntro = 0; game.bossWarn = null; $('bosscard').hidden = true; $('hud').classList.remove('bossin');
   if (!B) return;
-  game.bossIntro = BOSS_INTRO;
-  $('bosscard-cls').textContent = B.ship.C.cls; $('bosscard-title').textContent = B.title; $('bosscard-who').textContent = B.ship.captain || B.ship.name.split(' · ').pop();
+  game.bossIntro = BOSS_INTRO; $('hud').classList.add('bossin');
+  $('bosscard-cls').textContent = B.ship.C.cls; $('bosscard-title').textContent = B.title; const who = B.ship.captain || B.ship.name.split(' · ').pop(); $('bosscard-who').textContent = who.toLowerCase() === String(B.title).toLowerCase() ? '' : who;   // no second line that only repeats the title
   const card = $('bosscard'); card.hidden = false; card.style.opacity = 0;   // faded in and out on the battle clock (updateCamera)
 }
-function endBossEntrance() { if (game && game.bossIntro > 0) { game.bossIntro = 0; $('bosscard').hidden = true; } }
+function endBossEntrance() { if (game && game.bossIntro > 0) { game.bossIntro = 0; $('bosscard').hidden = true; $('hud').classList.remove('bossin'); } }
 
 // ---------------- input ----------------
 const keys = new Set();
@@ -2914,7 +2955,7 @@ function updateCamera(dt, gdt = dt) {
   const P = player;
   if (game && game.bossIntro > 0 && fleet && fleet.boss && fleet.boss.ship.alive) {
     const b = fleet.boss.ship, k = 1 - game.bossIntro / BOSS_INTRO, R = (b.C.camDist || 900) * (b.C.modelScale || 1) * 0.9, a = b.yaw + 2.2 + k * 0.9;
-    game.bossIntro = Math.max(0, game.bossIntro - dt); if (game.bossIntro === 0) $('bosscard').hidden = true;
+    game.bossIntro = Math.max(0, game.bossIntro - dt); if (game.bossIntro === 0) { $('bosscard').hidden = true; $('hud').classList.remove('bossin'); }
     $('bosscard').style.opacity = clamp(Math.min(k / 0.12, (1 - k) / 0.18), 0, 1).toFixed(3);
     camera.position.set(b.pos.x + Math.sin(a) * R, b.pos.y + R * (0.12 + 0.1 * k), b.pos.z + Math.cos(a) * R);
     camera.lookAt(b.pos.x, b.pos.y + 20, b.pos.z); camera.fov = cam.fov = 40; camera.updateProjectionMatrix();
@@ -3028,6 +3069,16 @@ function attractCamera() {
 // ---------------- menu display ----------------
 const display = new THREE.Group(); scene.add(display);
 const displayShips = {};
+function buildDisplay() {
+  if (Object.keys(displayShips).length) return;
+  for (const k in CLASSES) {
+    if (CLASSES[k].enemyOnly) continue;
+    const o = new THREE.Group(); o.add(instanceModel(k)); display.add(o); displayShips[k] = o;
+    for (const p of CLASSES[k].engines) { const g = makeGlow(new THREE.Color(0.3, 0.75, 1.8), CLASSES[k].glow); g.position.fromArray(p); o.add(g); }
+    o.rotation.y = CLASSES[k].menuRot;
+  }
+  updateDisplay();
+}
 const PARKED = [[700, -80, -1100], [-900, -160, -1500], [1700, 40, -2100]];
 function updateDisplay() {
   let i = 0;
@@ -3408,17 +3459,12 @@ async function boot() {
   setQuality(gfx.q); $('fps').hidden = !gfx.fps;
   prefetchSfx(); Music.init(); Music.play('title');
   requestAnimationFrame(frame);
-  try {
-    const Cs = Object.values(CLASSES).filter(C => !C.model);   // one load per hull; variants share theirs
-    const gltfs = await Promise.all(Cs.map(C => load(C.url, C.key, C.size)));
-    Cs.forEach((C, i) => { templates[C.key] = prep(gltfs[i], C.scale, C.rotY); });
-  } catch (e) { $('loadtxt').textContent = 'The ship models failed to load. Reload the page to try again.'; console.error(e); return; }
-  for (const k in CLASSES) {
-    if (CLASSES[k].enemyOnly) continue;
-    const o = new THREE.Group(); o.add(instanceModel(k)); display.add(o); displayShips[k] = o;
-    for (const p of CLASSES[k].engines) { const g = makeGlow(new THREE.Color(0.3, 0.75, 1.8), CLASSES[k].glow); g.position.fromArray(p); o.add(g); }
-    o.rotation.y = CLASSES[k].menuRot;
-  }
+  const launching = !!(campaignMission || training);
+  try { await loadModels(launching ? battleHulls() : Object.keys(CLASSES).filter(k => !CLASSES[k].campaignOnly)); }
+  catch (e) { $('loadtxt').textContent = 'The ship models failed to load. Reload the page to try again.'; console.error(e); return; }
+  window.__models = () => Object.keys(templates);
+  // A battle launched from the campaign goes straight in; the menu's parked ships are only made if it is ever shown.
+  if (!launching) buildDisplay();
   pickShip(choice.ship);
   toMenu();
   $('loading').hidden = true;
@@ -3427,7 +3473,8 @@ async function boot() {
   if (campaignMission) {
     const save = readCampaignSave(), C = window.BroadsideCampaign;
     const ok = save && (campaignMission.kind !== 'story' || C.storyAvailable(save.completed, campaignMission.story));
-    if (ok) startGame(); else location.replace('campaign.html');
+    if (ok) { startGame(); if (game && game.twist && game.twist.id === 'navy') loadModels(['sabre', 'halberd', 'bastion']).catch(() => {}); }
+    else location.replace('campaign.html');
   } else if (training) startGame();
 }
 let last = performance.now();
@@ -3443,7 +3490,7 @@ gcam.rt = new THREE.WebGLRenderTarget(gcam.W, gcam.H, { type: THREE.HalfFloatTyp
 gcam.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: gcam.rt.texture, depthTest: false, depthWrite: false })));
 function gunCamera(rdt) {
   const el = $c('gcam'), E = enemy;
-  const want = (state === 'playing' || state === 'paused') && player && E && !intro && !kc && !unseen(E) && E.obj.visible && !$c('hud').classList.contains('cine');
+  const want = (state === 'playing' || state === 'paused') && player && E && !intro && !kc && !unseen(E) && E.obj.visible && !$c('hud').classList.contains('cine') && !$c('hud').classList.contains('bossin');
   gcam.rectT -= rdt;
   if (want && gcam.rectT <= 0) { gcam.rectT = 0.5; const r = el.getBoundingClientRect(); gcam.rect = r.width > 8 && r.height > 8 ? r : null; }
   const live = !!(want && gcam.rect);

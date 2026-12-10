@@ -82,8 +82,18 @@ await suite('bosses', { random: 0.99 }, async ({ page, ctx, base, out, KEY, chec
   check(b.key === 'mother' && b.hostiles.includes('Brood guardian'), 'the Bloom-Mother and her guardian');
   await page.waitForTimeout(800);
   await shot('b07-mother');
+  const entrance = await page.evaluate(() => ({ on: document.getElementById('hud').classList.contains('bossin'), card: getComputedStyle(document.getElementById('bosscard')).opacity, panel: getComputedStyle(document.getElementById('bossbar')).opacity }));
+  check(entrance.on && +entrance.card > 0 && entrance.panel === '0', 'the entrance shows the title card alone: ' + JSON.stringify(entrance));
+  await page.keyboard.press('Space'); await page.waitForTimeout(500);
+  check(!(await page.evaluate(() => document.getElementById('hud').classList.contains('bossin'))), 'skipping it brings the HUD back');
   await hurt(0.3); b = await bossState();
   check(b.phase === 2 && await page.evaluate(() => window.__sim.fleet.boss.ship.regenK) === 1.8, 'regrowth phase');
+  // The battle page loaded only the hulls this fight can field, and a hull it did not foresee still arrives in full.
+  const loaded = await page.evaluate(() => window.__models());
+  check(loaded.includes('mother') && loaded.includes('thrall') && !loaded.includes('arbiter') && !loaded.includes('pyre') && loaded.length < 10, 'only this fight’s hulls were loaded: ' + loaded.join(', '));
+  await page.evaluate(() => { window.__late = window.__sim.fleet.reinforce({ cls: 'sentinel', name: 'Late Sentinel', hull: 0.5, shield: 0.5, diff: 'commander' }); });
+  const late = await page.waitForFunction(() => { let n = 0; window.__late.model.traverse(o => { if (o.isMesh) n++; }); return n > 0; }, null, { timeout: 30000 }).then(() => true, () => false);
+  check(late && (await page.evaluate(() => window.__models())).includes('sentinel'), 'a hull spawned unforeseen loads and fills in');
 
   // --- Uneven fights: Thorne stays alone against a full fleet
   await page.goto(base + '/campaign.html');

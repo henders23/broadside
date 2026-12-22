@@ -82,7 +82,7 @@ await suite('bosses', { random: 0.99 }, async ({ page, ctx, base, out, KEY, chec
   check(b.key === 'mother' && b.hostiles.includes('Brood guardian'), 'the Bloom-Mother and her guardian');
   await page.waitForTimeout(800);
   await shot('b07-mother');
-  const entrance = await page.evaluate(() => ({ on: document.getElementById('hud').classList.contains('bossin'), card: getComputedStyle(document.getElementById('bosscard')).opacity, panel: getComputedStyle(document.getElementById('bossbar')).opacity }));
+  const entrance = await page.evaluate(() => ({ on: document.getElementById('hud').classList.contains('bossin'), card: getComputedStyle(document.getElementById('bosscard')).opacity, panel: getComputedStyle(document.getElementById('hudtop')).opacity }));
   check(entrance.on && +entrance.card > 0 && entrance.panel === '0', 'the entrance shows the title card alone: ' + JSON.stringify(entrance));
   await page.keyboard.press('Space'); await page.waitForTimeout(500);
   check(!(await page.evaluate(() => document.getElementById('hud').classList.contains('bossin'))), 'skipping it brings the HUD back');

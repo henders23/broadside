@@ -63,21 +63,27 @@
   // opts.training: the training exercise's steps, and the target holds its fire throughout.
   function create(names = {}, opts = {}) {
     const STEPS = opts.training ? TRAINING : CAMPAIGN_STEPS;
-    let i = 0, acc = 0, t = 0, skipped = false;
+    let i = 0, t = 0, skipped = false;
+    const acc = STEPS.map(() => 0), done = STEPS.map(() => false), last = STEPS.length - 1;
     const n = { ship: names.ship || 'the ship', enemy: names.enemy || 'the enemy', convoy: names.convoy || '' };
     return {
+      // Every step is watched from the start, so anything the captain has already done is ticked off, in whatever order.
+      // The closing step only starts its clock once it is on screen.
       update(s, dt) {
-        t += dt; const st = STEPS[i]; if (!st || skipped) return false;
-        if (st.until(s)) acc += dt;
-        if (acc >= (st.hold || 0) && st.until(s)) { i++; acc = 0; return true; }   // true: moved on to the next step
-        return false;
+        t += dt; if (skipped || i > last) return false;
+        STEPS.forEach((st, k) => {
+          if (done[k] || (k === last && i < last) || !st.until(s)) return;
+          acc[k] += dt; if (acc[k] >= (st.hold || 0)) done[k] = true;
+        });
+        const from = i; while (i <= last && done[i]) i++;
+        return i !== from;   // true: moved on to another step
       },
       skip() { skipped = true; i = STEPS.length; },
       get index() { return i; },
       get step() { const st = STEPS[i]; return st ? { id: st.id, title: st.title, keys: st.keys, text: st.text(n), n: i + 1, of: STEPS.length } : null; },
       get finished() { return i >= STEPS.length; },
       get training() { return !!opts.training; },
-      get holdFire() { return opts.training ? true : !skipped && i <= FIRE_STEP && t < HOLD_MAX; }
+      get holdFire() { return opts.training ? true : !skipped && !done[FIRE_STEP] && t < HOLD_MAX; }
     };
   }
   // A new campaign shows the tutorial in its first battle, and any save shows it again after the captain asks to replay it

@@ -53,7 +53,7 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border
 #foe{right:max(14px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));width:230px}
 #coach{position:absolute;right:calc(20px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);width:min(330px,36vw);z-index:6;padding:14px 16px;border:1px solid #9fd8ff66;border-right:3px solid #9fd8ff;border-radius:10px;background:linear-gradient(120deg,rgba(8,24,38,.92),rgba(4,10,18,.85));box-shadow:0 10px 30px #0009;animation:coachin .4s ease}#coach[hidden]{display:none}#coach small{display:block;font-size:10px;letter-spacing:.22em;color:#9fd8ff;text-transform:uppercase}#coach b{display:block;margin:4px 0 6px;font-size:17px;color:#f4e6cc}#coach p{margin:0 0 10px;font-size:12.5px;line-height:1.55;color:#c9d8e4}#coach .ck{display:flex;justify-content:space-between;align-items:center;gap:8px}#coach kbd:empty{visibility:hidden}#coach button{pointer-events:auto;background:none;border:1px solid #ffffff33;color:#c9d8e4;border-radius:999px;padding:4px 10px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}@keyframes coachin{from{opacity:0;transform:translate(12px,-50%)}}
 #bosscard{position:absolute;inset:0;z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:16vh;gap:6px;text-align:center;background:linear-gradient(#000 0 9vh,transparent 9vh calc(100% - 9vh),#000 calc(100% - 9vh));opacity:0}#bosscard[hidden]{display:none}#bosscard small{font-size:12px;letter-spacing:.42em;color:#ffb36b;text-transform:uppercase}#bosscard b{font-size:clamp(34px,6vw,72px);letter-spacing:.18em;color:#ffe3c4;text-shadow:0 0 28px #ff5b4f99;font-weight:800}#bosscard span{font-size:14px;letter-spacing:.2em;color:#e9d2bd;text-transform:uppercase}#bosscard em{margin-top:10px;font-style:normal;font-size:10px;letter-spacing:.3em;color:#ffffff66;text-transform:uppercase}#bossbar.warn .bt span{color:#ff6b5f;animation:bosswarn .5s steps(2) infinite}@keyframes bosswarn{50%{opacity:.35}}
-#bossbar{position:absolute;top:calc(188px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(560px,60vw);z-index:5;pointer-events:none}#bossbar .bt{display:flex;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.16em;color:#ffd0a0;text-transform:uppercase;margin-bottom:5px}#bossbar .bt b{font-weight:700}#bossbar .bb{position:relative;height:10px;background:rgba(255,91,79,.15);border:1px solid rgba(255,140,110,.5)}#bossbar .bb i{position:absolute;inset:0;background:linear-gradient(90deg,#ff5b4f,#ffb36b);transform-origin:left}#bossbar .bb .tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffe3c4}#bossbar.lattice .bb i{background:linear-gradient(90deg,#6fd0ff,#cfefff)}#bossbar.lattice .bt span{color:#9fd8ff}
+#bossbar{width:min(560px,100%)}#bossbar .bt{display:flex;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.16em;color:#ffd0a0;text-transform:uppercase;margin-bottom:5px}#bossbar .bt b{font-weight:700}#bossbar .bb{position:relative;height:10px;background:rgba(255,91,79,.15);border:1px solid rgba(255,140,110,.5)}#bossbar .bb i{position:absolute;inset:0;background:linear-gradient(90deg,#ff5b4f,#ffb36b);transform-origin:left}#bossbar .bb .tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffe3c4}#bossbar.lattice .bb i{background:linear-gradient(90deg,#6fd0ff,#cfefff)}#bossbar.lattice .bt span{color:#9fd8ff}
 #escorts{right:max(14px,env(safe-area-inset-right,0px));top:calc(var(--esc-top,408px) + env(safe-area-inset-top,0px));width:230px;pointer-events:auto}#esc-list{display:flex;flex-direction:column;gap:7px}.esc{display:flex;flex-direction:column;gap:3px}.esc .en{display:flex;justify-content:space-between;gap:8px;font-size:11px}.esc .en b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.esc .en span{color:var(--dim,#9ab)}.esc.lost{opacity:.45}.esc small{font-size:10px;opacity:.82;white-space:normal;line-height:1.3;overflow:visible}.escbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.escbtns button{font:inherit;font-size:10px;letter-spacing:.06em;padding:5px 2px;background:#0a1b2a;border:1px solid #2f485c;color:#e1eaf2;cursor:pointer}.escbtns button.on{border-color:#f0c27c;color:#f0d3a4;background:#173044}
 .shieldbox{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center}
 .shieldbox canvas{width:118px;height:118px;display:block}
@@ -127,7 +127,7 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border
 #gcam::before,#gcam::after{content:"";position:absolute;left:50%;top:50%;background:rgba(255,183,77,.28)}
 #gcam::before{width:14px;height:1px;margin:0 0 0 -7px}#gcam::after{width:1px;height:14px;margin:-7px 0 0}
 #gcam.off::before,#gcam.off::after{display:none}
-@media (max-height:780px),(max-width:900px){#gcam{display:none}#escorts{--esc-top:300px}}
+@media (max-height:780px),(max-width:900px){#gcam{display:none}#escorts{--esc-top:270px}}
 #in-place{position:absolute;z-index:8;pointer-events:none;left:max(28px,5vw);top:calc(11vh + 26px);display:flex;flex-direction:column;gap:6px;max-width:min(560px,70vw);opacity:0;transform:translateY(8px);transition:opacity .9s,transform .9s;text-shadow:0 1px 10px #000}
 #in-place.on{opacity:1;transform:none}
 #in-place small{font:400 11px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;color:#f0c27c}
@@ -143,17 +143,35 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border
 #offarrow{position:absolute;left:0;top:0;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:18px solid var(--hostile);margin:-9px 0 0 -11px;will-change:transform}
 .tmk{position:absolute;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border:1.5px solid var(--hostile);will-change:transform}
 .tmk.own{border-color:var(--ice)}
-#msg{position:absolute;left:50%;top:15%;transform:translateX(-50%);font-family:var(--f-display);font-size:26px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--hud-hi);opacity:0;transition:opacity .6s;text-align:center;text-shadow:0 0 12px #000;width:max-content;max-width:calc(100% - 32px)}
+#msg{font-family:var(--f-display);font-size:26px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--hud-hi);opacity:0;transition:opacity .6s;text-align:center;text-shadow:0 0 12px #000;max-width:100%}
 #msg.on{opacity:1;transition:none}
 #msg.bad{color:var(--hostile)}
-#warn{position:absolute;left:50%;top:calc(15% + 40px);transform:translateX(-50%);font-family:var(--f-display);font-size:20px;font-weight:800;letter-spacing:.18em;color:var(--hostile);white-space:nowrap;text-shadow:0 0 12px rgba(255,91,79,.6)}
+#warn{font-family:var(--f-display);font-size:20px;font-weight:800;letter-spacing:.18em;color:var(--hostile);white-space:nowrap;text-shadow:0 0 12px rgba(255,91,79,.6)}
 #warn.blink{animation:blink .5s steps(2) infinite}
 @keyframes blink{50%{opacity:.25}}
-#rangeline{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);text-align:center;display:flex;flex-direction:column;gap:2px;align-items:center;max-width:calc(100% - 540px)}
+/* The top centre is one column between the two ship panels: range, objective, twist, boss, then messages and warnings. */
+#hudtop{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:calc(100% - 560px);z-index:5;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;pointer-events:none}
+#hudtop [hidden]{display:none}
+#objbar{display:flex;align-items:center;gap:14px;max-width:100%;padding:7px 13px;background:#061523e8;border:1px solid #d4a26999}
+#objbar:has(#campaign-objective[hidden]):has(#fleet-objective[hidden]){display:none}
+#objbar .ot{display:flex;flex-direction:column;gap:4px;min-width:0}
+#campaign-objective{font-size:12px;letter-spacing:.06em;color:#ffda9e}
+#fleet-objective{font-size:11px;letter-spacing:.08em;color:#b1e8ee}
+#escort-hold{flex:none;font:inherit;font-size:11px;letter-spacing:.08em;color:#b4e9ff;background:#071825;border:1px solid #6ab6d7;padding:7px 11px;cursor:pointer;pointer-events:auto}
+#twist-line{max-width:100%;padding:5px 13px;font-size:11px;letter-spacing:.1em;color:#ffc7a8;background:#1a0b08dc;border:1px solid #d9774f}
+#rangeline{display:flex;flex-direction:column;gap:2px;align-items:center;max-width:100%}
 #rangeline b{font-family:var(--f-display);font-size:24px;font-weight:600;letter-spacing:.1em;color:var(--hud-hi)}
 #rangeline small{font-size:11px;color:var(--muted);letter-spacing:.1em}
-#tip{position:absolute;left:50%;bottom:calc(190px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(560px,calc(100% - 32px));background:var(--panel);border:1px solid var(--line);padding:10px 14px;font-size:12px;line-height:1.6;color:var(--text);letter-spacing:.02em;transition:opacity .8s}
+/* Tips sit over the weapons panel, clear of the ship; the tutorial speaks alone while it is running. */
+#tip{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(216px + env(safe-area-inset-bottom,0px));width:300px;background:var(--panel);border:1px solid var(--line);padding:10px 14px;font-size:12px;line-height:1.6;color:var(--text);letter-spacing:.02em;transition:opacity .8s}
 #tip b{color:var(--hud-hi);font-weight:400}
+#hud:has(#coach:not([hidden])) #tip{display:none}
+@media (max-height:940px){#hud:has(#escorts:not([hidden])) #tip{display:none}}
+/* Short windows: the right-hand column (enemy, coach or escorts, weapons) packs closer together. */
+@media (max-height:780px){#coach{top:auto;transform:none;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(208px + env(safe-area-inset-bottom,0px));width:300px;padding:9px 13px}#coach p{margin-bottom:7px;font-size:12px;line-height:1.4}#coach{animation-name:coachlow}}
+@keyframes coachlow{from{opacity:0;transform:translateX(12px)}}
+@media (max-height:780px) and (max-width:1180px){#coach{bottom:calc(224px + env(safe-area-inset-bottom,0px))}}
+@media (max-height:700px){#tacwrap{width:210px;height:210px}#escorts{gap:5px;padding-top:7px;padding-bottom:7px}#esc-list{gap:4px}#escorts .esc small{display:none}}
 #vignette{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(255,60,40,.5) 100%)}
 /* damage numbers over the ship you hit: blue while it lands on shields, amber once it reaches the hull */
 #dmgnums{position:absolute;inset:0;overflow:hidden}
@@ -291,7 +309,7 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border
   #helm{width:300px;min-width:0}
   #own{width:220px}#foe{width:200px}#weap{width:260px}
   #tacwrap{width:210px;height:210px}
-  #rangeline{max-width:calc(100% - 470px)}
+  #hudtop{width:calc(100% - 490px)}#tip{width:260px}
 }
 @media (max-width:760px){
   .screen{background:linear-gradient(180deg,rgba(4,6,11,.92),rgba(4,6,11,.85));justify-content:flex-start}
@@ -300,6 +318,7 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border
   #tacwrap{width:150px;height:150px}
   #weap{width:200px}
   #rangeline{display:none}
+  #hudtop{top:calc(92px + env(safe-area-inset-top,0px));width:55%}
 }
 @media (prefers-reduced-motion:reduce){#warn.blink{animation:none}}
 </style>
@@ -319,14 +338,19 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border
     <div id="offarrow" hidden></div>
     <div id="tmarks"></div>
     <div id="dmgnums"></div>
-    <div id="rangeline"><b id="rl-range">—</b><small id="rl-sub"></small></div>
-    <div id="msg"></div>
-    <div id="warn" hidden></div>
     <div id="tip"></div>
-    <button type="button" id="escort-hold" hidden style="position:absolute;top:176px;left:50%;transform:translateX(-50%);z-index:7;background:#071825;color:#b4e9ff;border:1px solid #6ab6d7;padding:7px 16px;letter-spacing:.13em;font-size:11px;cursor:pointer;pointer-events:auto">HOLD CONVOY [H]</button>
-    <div id="fleet-objective" hidden aria-live="polite" style="position:absolute;top:143px;left:50%;transform:translateX(-50%);z-index:5;background:#041320dc;border:1px solid #5b8ba3;padding:6px 13px;text-align:center;font-size:10px;letter-spacing:.12em;color:#b1e8ee;max-width:55%;pointer-events:none"></div>
-    <div id="twist-line" hidden aria-live="polite" style="position:absolute;top:178px;left:50%;transform:translateX(-50%);z-index:5;background:#1a0b08dc;border:1px solid #d9774f;padding:5px 13px;text-align:center;font-size:10px;letter-spacing:.14em;color:#ffc7a8;max-width:55%;pointer-events:none"></div>
-    <div id="campaign-objective" hidden style="position:absolute;top:92px;left:50%;transform:translateX(-50%);z-index:5;background:#061523e8;border:1px solid #d4a269;padding:8px 15px;text-align:center;font-size:11px;letter-spacing:.1em;color:#ffda9e;max-width:55%;pointer-events:none"></div>
+    <!-- Everything at the top centre stacks in this column, so no line can cover another. -->
+    <div id="hudtop">
+      <div id="rangeline"><b id="rl-range">—</b><small id="rl-sub"></small></div>
+      <div id="objbar">
+        <div class="ot"><div id="campaign-objective" hidden></div><div id="fleet-objective" hidden aria-live="polite"></div></div>
+        <button type="button" id="escort-hold" hidden>HOLD CONVOY [H]</button>
+      </div>
+      <div id="twist-line" hidden aria-live="polite"></div>
+      <div id="bossbar" hidden aria-live="polite"><div class="bt"><b id="boss-name"></b><span id="boss-phase"></span></div><div class="bb" id="boss-track"><i id="boss-fill"></i></div></div>
+      <div id="msg"></div>
+      <div id="warn" hidden></div>
+    </div>
 
     <div class="panel" id="own">
       <div class="ptitle"><b id="own-name">—</b><small id="own-cls"></small></div>
@@ -351,7 +375,6 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border
 
     <div id="coach" hidden aria-live="polite"><small id="coach-k"></small><b id="coach-t"></b><p id="coach-p"></p><div class="ck"><kbd id="coach-keys"></kbd><button type="button" id="coach-skip">Skip tutorial</button></div></div>
     <div id="bosscard" hidden aria-live="assertive"><small id="bosscard-cls"></small><b id="bosscard-title"></b><span id="bosscard-who"></span><em>Press any key</em></div>
-    <div id="bossbar" hidden aria-live="polite"><div class="bt"><b id="boss-name"></b><span id="boss-phase"></span></div><div class="bb" id="boss-track"><i id="boss-fill"></i></div></div>
     <div class="panel" id="escorts" hidden aria-label="Escort orders">
       <div class="ptitle"><b>Escorts</b><small id="esc-order">—</small></div>
       <div id="esc-list"></div>
@@ -578,6 +601,8 @@ let campaignMission = (() => {   // `let` so the balance tool can stage encounte
 })();
 let bridge = null, escortHudT = 0, campaignDiff = null;   // campaignDiff: the campaign's difficulty (crew/campaign-data.js)
 let fleet = null;
+// The campaign exactly as it stood when this battle began, so a lost battle can be flown again as if it never happened.
+let battleStart = null;
 // The ships a campaign battle deploys: flagship first, then up to two escorts (older saves hold one ship at the top level).
 function campaignShips(save) {
   if (!save) return [];
@@ -1433,6 +1458,7 @@ function startGame() {
   Sfx.init(); Music.play('battle', true);
   clearWorld(); const sceneryName = battleEnvironment.configure(campaignMission ? campaignMission.env : 0, { gate: !!(campaignMission && campaignMission.gate) }); display.visible = false;
   const campaignSave = campaignMission ? readCampaignSave() : null, fleetRecs = campaignShips(campaignSave), flagRec = fleetRecs[0] || null;
+  battleStart = campaignSave ? { save: JSON.stringify(campaignSave), mission: JSON.stringify(campaignMission) } : null;
   const pk = flagRec ? flagRec.ship : choice.ship;
   const others = Object.keys(CLASSES).filter(k => k !== pk && !CLASSES[k].campaignOnly);   // bosses, the Sentinel and the Thrall stay in the campaign
   const ek = training ? 'scrapjaw' : campaignMission && CLASSES[campaignMission.enemies[0].cls] ? campaignMission.enemies[0].cls : others[Math.floor(Math.random() * others.length)];
@@ -1861,17 +1887,29 @@ function showOver() {
       if (tutorial) saved.tutorial = 'done';   // shown once (Intel can ask for it again)
       try { localStorage.setItem(CAMPAIGN_KEY, JSON.stringify(saved)); } catch (e) { console.warn('Could not save campaign outcome', e); }
     }
-    $('again').hidden = true;
+    $('again').hidden = win || !battleStart; $('again').textContent = 'Retry battle';
     $('tomenu').textContent = 'Return to campaign';
     const convoyName = (fleet?.convoy?.name || 'The convoy').split(' · ')[0], fates = ships.filter(s => s.team === 'e' && s.captainFate).map(captainFate).join(' ');   // every named captain's fate
     if(!win&&game.campaignOutcome==='convoy_lost')$('over-sub').textContent=convoyName+' has been lost. Refit at a starbase and attempt the escort again.';
     else if(!win&&game.campaignOutcome==='station_lost')$('over-sub').textContent=(fleet?.station?.name||'The station').split(' · ')[0]+' has been destroyed. Refit at a starbase and try again.';
     else if(!win&&game.campaignOutcome==='quarry_escaped')$('over-sub').textContent=enemy.name+' has jumped out of the system. Refit at a starbase and pick up the trail again.';
-    else if(!win)$('over-sub').textContent=((!player.alive&&whatSankYou())||'').replace(/(.)$/,'$1 ')+'Rescue teams are towing the ship to the nearest starbase. Return to the campaign map to regroup.';
+    else if(!win)$('over-sub').textContent=((!player.alive&&whatSankYou())||'').replace(/(.)$/,'$1 ')+'Return to the campaign and she is towed to the nearest starbase.';
     else if(game.campaignOutcome==='escort_saved')$('over-sub').textContent=convoyName+' survived. All hostile vessels have been disabled.'+(fates?' '+fates:'');
     else if(game.campaignOutcome==='fleet_destroyed')$('over-sub').textContent=fates||'Every hostile ship is disabled. Ship damage, subsystem condition and remaining torpedoes have been recorded.';
     else if (!game.campaignOutcome) $('over-sub').textContent = 'Operation secured. Ship damage, subsystem condition and remaining torpedoes have been recorded.';
+    if (!win && battleStart) $('over-sub').textContent += ' Or retry the battle now, at no cost.';
   }
+}
+// Fly a lost campaign battle again: put the save back as it was when the battle began (hulls, crew, requisition) and
+// restart. Until then the loss stands in the save, so closing the page or returning to the map still counts it.
+function retryBattle() {
+  const now = readCampaignSave();
+  if (!battleStart || !now || !now.pendingResult || now.pendingResult.outcome !== 'loss' || now.pendingResult.ref !== campaignMission.id) { location.assign('campaign.html'); return; }
+  const save = JSON.parse(battleStart.save);
+  if (tutorial && tutorial.finished) save.tutorial = 'done';   // learned already; an unfinished tutorial is offered again
+  try { localStorage.setItem(CAMPAIGN_KEY, JSON.stringify(save)); } catch (e) { console.warn('Could not restore the campaign', e); location.assign('campaign.html'); return; }
+  campaignMission = JSON.parse(battleStart.mission);
+  startGame();
 }
 function toMenu(page = 'main') {
   attractStop();
@@ -2896,7 +2934,7 @@ $('training-menu').addEventListener('click', () => { training = true; startGame(
 $('campaign-menu').addEventListener('click', () => { location.href = 'campaign.html'; });
 $('resume').addEventListener('click', () => pause(false));
 $('quit').addEventListener('click', () => { training = false; campaignMission ? location.assign('campaign.html') : toMenu(); });
-$('again').addEventListener('click', startGame);
+$('again').addEventListener('click', () => campaignMission ? retryBattle() : startGame());
 $('tomenu').addEventListener('click', () => campaignMission ? location.assign('campaign.html') : training ? (training = false, toMenu('main')) : toMenu('ship'));
 let menuPage = 'main';
 function showPage(pg) {

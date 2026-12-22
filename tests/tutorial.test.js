@@ -23,6 +23,13 @@ const u=T.create({});u.update(base,T.HOLD_MAX+1);assert.equal(u.holdFire,false);
 const v=T.create({});v.skip();assert.equal(v.finished,true);assert.equal(v.holdFire,false);
 assert.equal(T.wanted({}),true);assert.equal(T.wanted({completed:[1,2]}),false,'a campaign already under way');assert.equal(T.wanted({completed:[1,2],tutorial:'again'}),true);assert.equal(T.wanted({tutorial:'again'}),true);assert.equal(T.wanted({tutorial:'done'}),false);assert.equal(T.wanted(null),false);
 
+// Things already done are ticked off in any order, so the coach never asks for something the captain has just done.
+const e=T.create({});let k={...base,broadside:true,focus:1};e.update(k,.1);
+assert.equal(e.step.id,'throttle','the first step still open is shown');assert.equal(e.holdFire,false,'an early broadside starts the shooting');
+k={...base,pips:{eng:3,shd:4,wpn:5}};e.update(k,.1);k={...base,rudder:.5};e.update(k,1.6);assert.equal(e.step.id,'throttle');
+k={...base,step:4};assert.equal(e.update(k,.1),true);assert.equal(e.step.id,'officers','rudder, shields, power and guns were all done early');
+k={...base,uses:1};e.update(k,.1);assert.equal(e.step.id,'go');e.update(base,8.5);assert.equal(e.finished,false,'the last step runs its full time');e.update(base,.6);assert.equal(e.finished,true);
+
 // The training exercise: every key in turn; the target never fires, even when the steps are skipped.
 assert.equal(T.TRAINING.map(s=>s.id).join(),'throttle,rudder,climb,burn,shields,power,look,broadside,fore,torpedo,go');
 const w=T.create({ship:'MNS Resolute',enemy:'the target hulk'},{training:true});let q={...base,climb:0,burn:false,looked:false,fore:false,torp:false};

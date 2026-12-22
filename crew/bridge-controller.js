@@ -31,7 +31,7 @@ function create({player,enemy,getTarget,showMsg,facings,levels,crew,world,wounds
   b.timer.textContent=down[o.id]===Infinity?'KILLED':out?'MEDICS '+Math.ceil(down[o.id])+'s':busy?Math.ceil(cooldown[o.id])+'s':hurt.has(o.id)?'WOUNDED · READY':'READY';}}
  function mount(){deck.hidden=false;
   comms.hidden=false;
-  deck.innerHTML='<div class="order-title">BRIDGE COMMANDS / 5–9</div>';
+  deck.innerHTML='';
   statusNodes={};
   for(const o of CREW){const b=document.createElement('button');
    b.type='button';

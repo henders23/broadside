@@ -19,7 +19,8 @@ await suite('skirmish', {}, async ({ page, base, check }) => {
   let h = await hud();
   check(h.cam && !h.off, 'the gun camera is filming the target');
   check(h.shown.length === 0 && /nominal/i.test(h.head), 'a healthy ship lists no systems: ' + h.head);
-  await page.evaluate(() => { window.__sim.player.sub.engines = 40; window.__sim.step(10); }); await page.waitForTimeout(400);
+  await page.evaluate(() => { window.__sim.player.sub.engines = 40; window.__sim.step(10); });
+  await page.waitForFunction(() => [...document.querySelectorAll('#own-subs .sub')].some(b => getComputedStyle(b).display !== 'none'), null, { timeout: 30000 }).catch(() => {});   // the next drawn frame can be slow on software WebGL
   h = await hud();
   check(h.shown.length === 1 && h.shown[0] === 'engines' && /repair/i.test(h.head), 'a damaged system appears, to be clicked for repair: ' + h.shown.join(','));
   // The defeat screen says what sank you.

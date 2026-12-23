@@ -61,7 +61,7 @@ export async function suite(name, opts, body) {
   const check = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); c ? pass++ : fail++; };
   const t = {
     page, ctx, base, out, KEY, check, errors,
-    shot: n => page.screenshot({ path: `${out}/${n}.png` }),
+    shot: n => page.screenshot({ path: `${out}/${n}.png`, timeout: 90000 }),
     read: (k = KEY) => page.evaluate(k => JSON.parse(localStorage.getItem(k)), k),
     write: s => page.evaluate(([k, s]) => localStorage.setItem(k, JSON.stringify(s)), [KEY, s]),
     patch: p => page.evaluate(([k, p]) => { const s = JSON.parse(localStorage.getItem(k)); Object.assign(s, p); localStorage.setItem(k, JSON.stringify(s)); }, [KEY, p]),
